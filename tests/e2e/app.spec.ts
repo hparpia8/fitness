@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { logLift, openLog, openRecords, pickExercise } from '../helpers'
+import { serveBuild } from '../static-server'
 
 test.beforeEach(async ({ page }) => {
   // A CSP violation or an unhandled error anywhere fails the test.
@@ -122,15 +123,26 @@ test('going back with a sheet open closes it instead of blocking the app', async
   await expect(weight(page)).toBeVisible()
 })
 
-test('works from a cold start in airplane mode', async ({ page, context }) => {
-  await page.evaluate(() => navigator.serviceWorker.ready)
-  await expect.poll(() => page.evaluate(async () => (await caches.keys()).length)).toBeGreaterThan(0)
-  await page.close()
-  await context.setOffline(true)
+test('works from a cold start with no network', async ({ context, browserName }) => {
+  const server = await serveBuild()
+  try {
+    const installed = await context.newPage()
+    await installed.goto(server.url)
+    await installed.evaluate(() => navigator.serviceWorker.ready)
+    await installed.close()
+  } finally {
+    await server.stop()
+  }
+  await expect(fetch(server.url)).rejects.toThrow()
+  // Airplane mode as the browser reports it. Playwright's WebKit refuses every navigation in this mode,
+  // even ones a service worker answers, so there the stopped server alone stands in for it.
+  if (browserName === 'chromium') await context.setOffline(true)
 
   const cold = await context.newPage()
-  await cold.goto('/')
-  await expect(cold.getByRole('button', { name: 'Offline. Backup and export' })).toBeVisible()
+  await cold.goto(server.url)
+  if (browserName === 'chromium') {
+    await expect(cold.getByRole('button', { name: 'Offline. Backup and export' })).toBeVisible()
+  }
   await logLift(cold, '405', '1', 'Deadlift')
   await cold.reload()
   await expect(cold.getByRole('button', { name: /Deadlift Best 405 lb × 1/ })).toBeVisible()
