@@ -124,8 +124,12 @@ function SignInForm(): ReactNode {
       onSubmit={(event) => {
         event.preventDefault()
         const form = new FormData(event.currentTarget)
-        const email = String(form.get('email')).trim()
-        const password = String(form.get('password'))
+        const text = (name: string) => {
+          const value = form.get(name)
+          return typeof value === 'string' ? value : ''
+        }
+        const email = text('email').trim()
+        const password = text('password')
         if (!email || !password) {
           setResult('missing')
           return

@@ -30,7 +30,9 @@ describe('bestLift', () => {
     const more = lift({ weight: 0, reps: 15 })
     expect(bestLift([lift({ weight: 0, reps: 10 }), more])).toBe(more)
   })
-  it('has no best without lifts', () => expect(bestLift([])).toBeUndefined())
+  it('has no best without lifts', () => {
+    expect(bestLift<Lift>([])).toBeUndefined()
+  })
 })
 
 describe('parseDraft', () => {

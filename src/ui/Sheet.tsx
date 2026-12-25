@@ -70,7 +70,7 @@ export function Sheet({ open, onClose, title, children }: Props) {
     drag.current = null
     delete dialog.dataset.dragging
     // Commit the last dragged position first, so the transition starts from there.
-    void dialog.offsetHeight
+    dialog.getBoundingClientRect()
     dialog.style.transform = ''
 
     const first = current.samples[0]
