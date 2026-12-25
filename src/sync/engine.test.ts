@@ -21,12 +21,13 @@ class FakeServer implements Remote {
     await this.duringPush?.()
   }
 
-  async pull(table: SyncedTable, after: Cursor | null) {
-    if (this.down) throw new Error('offline')
-    return [...this.rows[table].values()]
+  pull(table: SyncedTable, after: Cursor | null) {
+    if (this.down) return Promise.reject(new Error('offline'))
+    const rows = [...this.rows[table].values()]
       .sort((a, b) => a.updated_at.localeCompare(b.updated_at) || a.id.localeCompare(b.id))
       .filter((row) => !after || row.updated_at > after.updated_at || (row.updated_at === after.updated_at && row.id > after.id))
       .slice(0, 2)
+    return Promise.resolve(rows)
   }
 }
 

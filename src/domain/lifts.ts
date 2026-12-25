@@ -96,7 +96,7 @@ export function formatDay(day: string, now = new Date()): string {
   })
 }
 
-export const formatWeight = (weight: number) => weight.toLocaleString('en-US', { maximumFractionDigits: 2 })
+const formatWeight = (weight: number) => weight.toLocaleString('en-US', { maximumFractionDigits: 2 })
 
 /** Joined with no-break spaces so a lift never splits across two lines. */
 export const formatLift = ({ weight, reps }: Load) =>

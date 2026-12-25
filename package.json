@@ -14,7 +14,10 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:sync": "playwright test -c playwright.sync.config.ts"
+    "test:sync": "playwright test -c playwright.sync.config.ts",
+    "unused": "knip",
+    "duplicates": "jscpd src scripts --min-lines 8 --min-tokens 60 --exit-code=1 --reporters console",
+    "slop": "node scripts/slop.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
@@ -34,6 +37,8 @@
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "fake-indexeddb": "^6.2.9",
+    "jscpd": "^5.4.4",
+    "knip": "^6.58.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0",

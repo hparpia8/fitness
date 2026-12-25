@@ -81,7 +81,7 @@ export function Log({ library, onOpenBackup }: { library: Library; onOpenBackup:
         onUndo: () => void undo(lift.id, draft),
       })
       void requestSync()
-      void navigator.storage?.persist?.()
+      if ('storage' in navigator) void navigator.storage.persist()
     } catch {
       setFailure('That didn’t save. Your numbers are still here, so try again.')
     } finally {

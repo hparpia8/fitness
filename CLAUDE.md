@@ -38,7 +38,7 @@ Vite, React, TypeScript (strict), Tailwind, Dexie (IndexedDB), vite-plugin-pwa, 
 - WCAG 2.2 AA, reduced motion respected. Every screen has empty, offline and error states.
 
 ## Commands
-`npm run dev`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, then `npm run test:e2e` (tests the build) and `npm run test:sync` (real local Supabase, no cloud project).
+`npm run dev`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, then `npm run test:e2e` (tests the build) and `npm run test:sync` (real local Supabase, no cloud project). CI also runs `npm run slop`, `npm run unused` and `npm run duplicates`; fix what they find rather than loosening a rule.
 
 ## Done means
 Typecheck, lint, unit and Playwright tests pass; checked at 390px in light and dark; Vercel preview builds.

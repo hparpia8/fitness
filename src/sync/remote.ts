@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { createClient } from '@supabase/supabase-js'
 import type { SyncedTable } from '../data/db'
 import type { Cursor, Remote, RemoteRow } from './engine'
 
@@ -8,11 +8,13 @@ const COLUMNS: Record<SyncedTable, string> = {
   lifts: 'id,exercise_id,weight,reps,performed_on,created_at,updated_at,deleted_at',
 }
 
-export function connect(url: string, key: string): SupabaseClient {
+export function connect(url: string, key: string) {
   return createClient(url, key, { auth: { detectSessionInUrl: false } })
 }
 
-export function supabaseRemote(client: SupabaseClient, userId: string): Remote {
+export type Client = ReturnType<typeof connect>
+
+export function supabaseRemote(client: Client, userId: string): Remote {
   return {
     async push(table, rows) {
       const { error } = await client

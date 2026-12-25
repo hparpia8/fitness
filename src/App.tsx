@@ -89,7 +89,7 @@ function Tab({ href, label, icon, current }: { href: string; label: string; icon
   )
 }
 
-export function Failure() {
+function Failure() {
   return (
     <main className="mx-auto max-w-80 px-4 pt-32 text-center" role="alert">
       <h1 className="text-xl font-semibold">Your lifts couldn’t be opened</h1>

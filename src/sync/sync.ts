@@ -1,7 +1,7 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
 import { useSyncExternalStore } from 'react'
 import { adoptAccount, db, type Account } from '../data/db'
 import { syncOnce } from './engine'
+import type { Client } from './remote'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
@@ -30,10 +30,10 @@ function subscribe(listener: () => void) {
 
 export const useSyncState = () => useSyncExternalStore(subscribe, () => state)
 
-let clientPromise: Promise<SupabaseClient> | undefined
+let clientPromise: Promise<Client> | undefined
 
 /** Loaded on demand so opening the app never waits for it. */
-function getClient(): Promise<SupabaseClient> {
+function getClient(): Promise<Client> {
   clientPromise ??= import('./remote')
     .then(({ connect }) => {
       if (!url || !key) throw new Error('Sync is not configured')
@@ -66,6 +66,7 @@ export async function requestSync(): Promise<void> {
     do {
       again = false
       await attemptSync()
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- set by other calls during the await
     } while (again)
   } catch (error) {
     console.warn('Sync failed', error)

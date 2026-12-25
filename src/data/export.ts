@@ -28,7 +28,7 @@ export async function exportJson(): Promise<void> {
     type: 'application/json',
   })
   const touch = matchMedia('(pointer: coarse)').matches
-  if (touch && navigator.canShare?.({ files: [file] })) {
+  if (touch && 'canShare' in navigator && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file] })
     } catch (error) {
