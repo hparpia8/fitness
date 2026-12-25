@@ -88,7 +88,8 @@ Cards and buttons 14px, sheets 20px on the top corners. Rows share one card and 
 - **Lift fields:** weight × reps, then the date. The same component on Log and Edit.
 - **Sheet:** for choosing an exercise, editing and backup. Nearly full height, so the keypad never covers its fields. Drag the header, tap outside, tap Close or press Escape to dismiss.
 - **Notice:** what happened, then Undo. Leaves after 10 seconds.
-- **Backup button:** a cloud with a word beside it only when something needs attention: Offline, Sign in, Not synced.
+- **Account forms:** one step at a time in the backup sheet, one filled button each, other routes as text buttons below it.
+- **Backup button:** a cloud with a word beside it only when something needs attention: Offline, Sign in, Enter code, Not synced.
 
 **Motion:** 180ms for a press, 340ms for a sheet, on one curve with no bounce. A sheet can be caught mid-flight and a flick carries through. Reduced motion swaps movement for fades.
 

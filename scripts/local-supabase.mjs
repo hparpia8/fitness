@@ -4,6 +4,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { createHash, createHmac } from 'node:crypto'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, request } from 'node:http'
+import { createServer as createTcpServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -11,6 +12,7 @@ const PORT = 54321
 const DB_PORT = 54329
 const AUTH_PORT = 54330
 const REST_PORT = 54331
+const SMTP_PORT = 54332
 const KEY = 'sb_publishable_local'
 const JWT_SECRET = 'local-test-secret-that-protects-nothing-at-all'
 
@@ -137,7 +139,15 @@ try {
     GOTRUE_JWT_DEFAULT_GROUP_NAME: 'authenticated',
     GOTRUE_JWT_ADMIN_ROLES: 'service_role',
     GOTRUE_JWT_EXP: '3600',
-    GOTRUE_DISABLE_SIGNUP: 'true',
+    GOTRUE_PASSWORD_MIN_LENGTH: '8',
+    GOTRUE_SMTP_HOST: '127.0.0.1',
+    GOTRUE_SMTP_PORT: String(SMTP_PORT),
+    GOTRUE_SMTP_ADMIN_EMAIL: 'pr@example.com',
+    GOTRUE_SMTP_MAX_FREQUENCY: '1ms',
+    GOTRUE_RATE_LIMIT_EMAIL_SENT: '1000',
+    GOTRUE_MAILER_OTP_LENGTH: '6',
+    GOTRUE_MAILER_TEMPLATES_CONFIRMATION: `http://127.0.0.1:${PORT}/templates/confirm-sign-up.html`,
+    GOTRUE_MAILER_TEMPLATES_RECOVERY: `http://127.0.0.1:${PORT}/templates/reset-password.html`,
     GOTRUE_LOG_LEVEL: 'fatal',
   }
   run(join(CACHE, 'auth'), ['migrate'], { env: { PATH: process.env.PATH, ...authEnv } })
@@ -155,6 +165,38 @@ try {
     PGRST_LOG_LEVEL: 'crit',
   })
 
+  // Catches the emails Auth sends. Tests read them back from /mail/<address>.
+  const inbox = new Map()
+  createTcpServer((socket) => {
+    let buffer = ''
+    let to = ''
+    let inBody = false
+    socket.on('error', () => undefined)
+    socket.write('220 local\r\n')
+    socket.on('data', (chunk) => {
+      buffer += chunk
+      for (;;) {
+        const end = buffer.indexOf(inBody ? '\r\n.\r\n' : '\r\n')
+        if (end < 0) return
+        const text = buffer.slice(0, end)
+        buffer = buffer.slice(end + (inBody ? 5 : 2))
+        if (inBody) {
+          inBody = false
+          // Undo quoted-printable line wrapping, which could split a code.
+          inbox.set(to, [...(inbox.get(to) ?? []), text.replaceAll('=\r\n', '')])
+          socket.write('250 ok\r\n')
+        } else if (/^DATA/i.test(text)) {
+          inBody = true
+          socket.write('354 go\r\n')
+        } else if (/^QUIT/i.test(text)) socket.end('221 bye\r\n')
+        else {
+          to = /^RCPT TO:<(.+?)>/i.exec(text)?.[1] ?? to
+          socket.write('250 ok\r\n')
+        }
+      }
+    })
+  }).listen(SMTP_PORT, '127.0.0.1')
+
   // Stands in for Supabase's gateway: routes by path, handles CORS and turns the publishable key into the anon role.
   const cors = {
     'access-control-allow-origin': '*',
@@ -164,6 +206,10 @@ try {
   }
   createServer((incoming, outgoing) => {
     if (incoming.method === 'OPTIONS') return outgoing.writeHead(204, cors).end()
+    const template = /^\/templates\/([\w-]+\.html)$/.exec(incoming.url ?? '')?.[1]
+    if (template) return outgoing.end(readFileSync(join('supabase/templates', template)))
+    const address = /^\/mail\/(.+)$/.exec(incoming.url ?? '')?.[1]
+    if (address) return outgoing.end(JSON.stringify(inbox.get(decodeURIComponent(address)) ?? []))
     const [, service, path] = /^\/(auth|rest)\/v1(\/.*)$/.exec(incoming.url ?? '') ?? []
     if (!service) return outgoing.writeHead(404, cors).end()
     const headers = { ...incoming.headers }

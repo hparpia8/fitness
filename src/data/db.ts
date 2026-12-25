@@ -23,6 +23,12 @@ export interface Account {
   email: string
 }
 
+/** An emailed code the app is waiting for. Stored because iOS may close the app while you read the email. */
+export interface PendingCode {
+  email: string
+  purpose: 'sign-up' | 'reset'
+}
+
 interface Meta {
   key: string
   value: unknown

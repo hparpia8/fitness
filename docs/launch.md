@@ -7,13 +7,27 @@
 ## 2. Supabase
 1. Create a project at supabase.com.
 2. In **SQL Editor**, run `supabase/migrations/20261225000000_lifts.sql`.
-3. In **Authentication**, turn off **Allow new users to sign up**.
-4. In **Authentication > Users**, add yourself with an email and password and mark the email confirmed.
-5. In Vercel, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for Production and Preview, then redeploy. The publishable key starts with `sb_publishable_`. Never use the secret key here.
+3. In **Authentication**, open the email sign-in settings. Keep new sign-ups and **Confirm email** on, and set the minimum password length to 8.
+4. In the **Authentication** email templates, replace two of them. The app asks for a typed code, so the default link emails won't work.
 
-There is no password reset screen. Change the password from the Supabase dashboard.
+   | Template | Subject | Body |
+   |---|---|---|
+   | Confirm sign up | Your PR code | `supabase/templates/confirm-sign-up.html` |
+   | Reset password | Your PR code | `supabase/templates/reset-password.html` |
 
-A free project pauses after a week without use. The app keeps working and shows "Not synced"; resume the project in the dashboard and the queue uploads on the next open.
+5. Link it to Vercel. Copy the project URL and publishable key from **Connect** in Supabase. In Vercel, **Settings > Environment Variables**, add them for Production and Preview:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_PUBLISHABLE_KEY` (starts with `sb_publishable_`; never use the secret key here)
+6. In Vercel, redeploy. The values are baked in when the app builds.
+
+### Before anyone else signs up: email
+Supabase's built-in email is for testing. It only delivers to members of your Supabase project's team, 2 messages an hour. That's enough to create your own account. For everyone else, connect an email provider (Resend, Postmark and similar) under custom SMTP in **Authentication**, and verify `hparpia.com` with that provider. Supabase then starts at 30 messages an hour, which you can raise.
+
+Don't turn on Supabase's CAPTCHA setting: the app doesn't send CAPTCHA answers, so every sign-in would fail.
+
+### Good to know
+- To delete someone's account, delete the user in **Authentication > Users**. Their lifts go with it.
+- A free project pauses after a week without use. The app keeps working and shows "Not synced"; resume the project in the dashboard and the queue uploads on the next open.
 
 ## 3. Domain
 1. In Vercel, **Settings > Domains**, add `pr.hparpia.com`.
@@ -35,4 +49,5 @@ Install first: open the address in Safari, **Share > Add to Home Screen**. Safar
 - [ ] Settings > Display > Text Size at the largest: still usable
 - [ ] Dark mode
 - [ ] VoiceOver reads the confirmation and Undo after a save
+- [ ] Create an account: switch to Mail for the code and back, and the app still waits for it
 - [ ] Export lifts opens the share sheet
