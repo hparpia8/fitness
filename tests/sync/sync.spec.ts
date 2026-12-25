@@ -8,11 +8,10 @@ const URL = 'http://127.0.0.1:54321'
 const KEY = 'sb_publishable_local'
 const PASSWORD = 'correct-horse-battery'
 
-async function createUser() {
+async function createUser(email = newEmail()) {
   const admin = createClient(URL, readFileSync('.local-supabase/service-role.jwt', 'utf8'), {
     auth: { persistSession: false },
   })
-  const email = `${crypto.randomUUID()}@example.com`
   const { data, error } = await admin.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true })
   if (error) throw error
   return { id: data.user.id, email }
@@ -281,3 +280,36 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await checkAccessibility(page, 'Enter code')
   })
 }
+
+test('with email confirmation off, signs in at once, and says when it cannot send a reset code', async ({ browser }) => {
+  const email = newEmail()
+  const { page } = await newPhone(browser)
+  // What Supabase answers when Confirm email is off: the new user's session, with no code to wait for.
+  await page.route('**/auth/v1/signup*', async (route) => {
+    const user = await createUser(email)
+    const response = await route.fetch({
+      url: `${URL}/auth/v1/token?grant_type=password`,
+      postData: { email: user.email, password: PASSWORD },
+    })
+    await route.fulfill({ response })
+  })
+  await page.route('**/auth/v1/recover*', (route) =>
+    route.fulfill({
+      status: 400,
+      headers: { 'access-control-allow-origin': '*' },
+      json: { code: 400, error_code: 'email_address_not_authorized', msg: 'not authorized' },
+    }),
+  )
+  await page.getByRole('button', { name: 'Sign in to back up' }).first().click()
+  await page.getByRole('button', { name: 'Forgot password' }).click()
+  await page.getByLabel('Email').fill(email)
+  await page.getByRole('button', { name: 'Email me a code' }).click()
+  await expect(page.getByText('This app can’t send emails yet')).toBeVisible()
+  await page.getByRole('button', { name: 'Back to sign in' }).click()
+  await closeBackup(page)
+
+  await logLift(page, '225', '5', 'Bench Press')
+  await startAccount(page, email)
+  await expect(page.getByText(/^Backed up at/)).toBeVisible()
+  expect((await (await apiAs(email)).from('lifts').select('weight')).data).toEqual([{ weight: 225 }])
+})

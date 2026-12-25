@@ -9,7 +9,7 @@ All steps ship in one PR.
 - [x] **5. Records and offline.** Records list, history, edit, delete. Manifest, icons, service worker, update prompt. Playwright test: cold start offline, log, reload, still there.
 - [x] **6. Sync.** Supabase migration with RLS, sign-in, outbox. Entries made before sign-in upload after it. Test: log offline, reconnect, appears on a second browser; one user can't read another's rows. _Tested on a local Supabase; the hosted project is still to be made._
 - [x] **7. Launch.** impeccable `audit` then `polish`, security headers in `vercel.json`, JSON export, custom domain steps, checklist for a real iPhone. _See `docs/launch.md`._
-- [x] **8. Accounts.** Anyone can create an account: emailed code, password reset by code. _Left: an email provider in Supabase._
+- [x] **8. Accounts.** Anyone can create an account: emailed code, password reset by code. _Codes and reset need an email provider in Supabase; without one, accounts work with **Confirm email** off._
 
 ## Preloaded exercises
 - **Chest:** Bench Press, Incline Bench Press, Dumbbell Bench Press, Incline Dumbbell Press, Dip

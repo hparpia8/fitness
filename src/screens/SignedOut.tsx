@@ -22,6 +22,7 @@ const MESSAGES: Record<AuthProblem, string> = {
   'bad-email': 'That email address can’t be used. Check it for typos.',
   'email-taken': 'That email already has an account. Sign in, or reset the password if you’ve forgotten it.',
   'sign-ups-off': 'New accounts are turned off right now. The app still works without one.',
+  'no-email': 'This app can’t send emails yet, so it can’t send a code.',
   'slow-down': 'Too many tries. Wait a minute, then try again.',
   unreachable: 'Couldn’t reach the server. Your lifts are safe on this phone, so try again later.',
   refused: 'The server refused that. Your lifts are safe on this phone, so try again later.',

@@ -10,6 +10,7 @@ export type AuthProblem =
   | 'bad-email'
   | 'email-taken'
   | 'sign-ups-off'
+  | 'no-email'
   | 'slow-down'
   | 'unreachable'
   | 'refused'
@@ -32,6 +33,9 @@ function explain(error: AuthError): AuthProblem {
       return 'email-taken'
     case 'signup_disabled':
       return 'sign-ups-off'
+    // Without an email provider, Supabase only writes to the project's own team.
+    case 'email_address_not_authorized':
+      return 'no-email'
   }
   if (error.status === 429) return 'slow-down'
   return error.status && error.status >= 400 && error.status < 500 ? 'refused' : 'unreachable'
