@@ -23,7 +23,7 @@ Installed to the Home Screen. Short, interrupted visits. Gyms are bright, dim or
 - Best is the heaviest weight; ties go to more reps. 0 lb is a bodyweight lift.
 - Never blocks or judges an entry. Pounds only.
 - 31 preloaded exercises, plus custom ones.
-- Backup is optional and in the background. Anyone can create an account with an email and password, confirmed by an emailed code.
+- Backup is optional and in the background. Anyone can create an account with an email and password, confirmed by an emailed code when an email provider is connected.
 - Not in v1: charts, programs, timers, streaks, social, 1RM estimates.
 - Undecided: the final name. "PR" is a working name.
 

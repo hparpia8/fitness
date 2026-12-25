@@ -9,27 +9,28 @@ Dashboard links below open your project; `_` is filled in when you pick it.
 
 1. Create a project at supabase.com.
 2. In **SQL Editor**, run `supabase/migrations/20261225000000_lifts.sql`.
-3. In [**Authentication > Sign In / Providers**](https://supabase.com/dashboard/project/_/auth/providers), keep new sign-ups on. Under **Email**, keep **Confirm email** on and set the minimum password length to 8.
-4. Connect an email provider. On the Free plan, projects created since June 3, 2026 can't edit email templates until this is done, and Supabase's built-in email only reaches your own project team. With Resend:
-   1. At resend.com, add `hparpia.com` under **Domains**, add the DNS records it shows, and wait for **Verified**. Then create an API key.
-   2. In [**Authentication > Emails > SMTP Settings**](https://supabase.com/dashboard/project/_/auth/smtp), turn on custom SMTP: sender `pr@hparpia.com`, name `PR`, host `smtp.resend.com`, port `465`, username `resend`, password: the API key.
-5. In [**Authentication > Emails > Templates**](https://supabase.com/dashboard/project/_/auth/templates), replace two templates. The app asks for a typed code, so the default link emails won't work.
+3. In [**Authentication > Sign In / Providers**](https://supabase.com/dashboard/project/_/auth/providers), keep new sign-ups on. Open **Email**, turn **Confirm email** off, set the minimum password length to 8, and save.
+4. Link it to Vercel. Copy the project URL and publishable key from **Connect** in Supabase. In Vercel, **Settings > Environment Variables**, add them for Production and Preview:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_PUBLISHABLE_KEY` (starts with `sb_publishable_`; never use the secret key here)
+5. In Vercel, redeploy. The values are baked in when the app builds.
+
+Accounts now work, with no emails. Two limits until you do the optional part below: a forgotten password can't be reset, and nobody has to prove an email address is theirs.
+
+### Optional: emailed codes and password reset
+1. Connect an email provider. Free projects created since June 3, 2026 can't edit email templates without one, and Supabase's built-in email only reaches your own project team. With Resend: add `hparpia.com` under **Domains**, add the DNS records it shows, wait for **Verified**, then create an API key.
+2. In [**Authentication > Emails > SMTP Settings**](https://supabase.com/dashboard/project/_/auth/smtp), turn on custom SMTP: sender `pr@hparpia.com`, name `PR`, host `smtp.resend.com`, port `465`, username `resend`, password: the API key. It starts at 30 emails an hour; raise it in **Authentication > Rate Limits**.
+3. In [**Authentication > Emails > Templates**](https://supabase.com/dashboard/project/_/auth/templates), replace two templates. The app asks for a typed code, so the default link emails won't work.
 
    | Template | Subject | Body |
    |---|---|---|
    | Confirm sign up | Your PR code | `supabase/templates/confirm-sign-up.html` |
    | Reset password | Your PR code | `supabase/templates/reset-password.html` |
 
-6. Link it to Vercel. Copy the project URL and publishable key from **Connect** in Supabase. In Vercel, **Settings > Environment Variables**, add them for Production and Preview:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_PUBLISHABLE_KEY` (starts with `sb_publishable_`; never use the secret key here)
-7. In Vercel, redeploy. The values are baked in when the app builds.
-
-Custom SMTP starts at 30 emails an hour. Raise it in **Authentication > Rate Limits**.
-
-Don't turn on Supabase's CAPTCHA setting: the app doesn't send CAPTCHA answers, so every sign-in would fail.
+4. Turn **Confirm email** back on. Do this last, or new accounts wait for a code that never comes.
 
 ### Good to know
+- Don't turn on Supabase's CAPTCHA setting: the app doesn't send CAPTCHA answers, so every sign-in would fail.
 - To delete someone's account, delete the user in **Authentication > Users**. Their lifts go with it.
 - A free project pauses after a week without use. The app keeps working and shows "Not synced"; resume the project in the dashboard and the queue uploads on the next open.
 
@@ -53,5 +54,6 @@ Install first: open the address in Safari, **Share > Add to Home Screen**. Safar
 - [ ] Settings > Display > Text Size at the largest: still usable
 - [ ] Dark mode
 - [ ] VoiceOver reads the confirmation and Undo after a save
-- [ ] Create an account: switch to Mail for the code and back, and the app still waits for it
+- [ ] Create an account, and see "Backed up"
+- [ ] If emailed codes are on: switch to Mail for the code and back, and the app still waits for it
 - [ ] Export lifts opens the share sheet
