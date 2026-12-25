@@ -48,5 +48,5 @@ Typecheck, lint, unit and Playwright tests pass; checked at 390px in light and d
 - [ ] impeccable on in claude.ai skills (cloud sessions don't load marketplaces from repo settings)
 - [ ] Before step 3: Vercel project linked to the repo
 - [ ] Before step 6: Supabase project (Free allows 2 active and pauses after a week idle); `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in Vercel
-- [ ] Before anyone else signs up: an email provider connected to Supabase (custom SMTP)
+- [ ] Before accounts work: an email provider connected to Supabase (custom SMTP); Free projects can't edit email templates without one
 - [ ] Before step 7: subdomain, suggested `pr.hparpia.com`

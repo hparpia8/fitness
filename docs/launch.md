@@ -5,23 +5,27 @@
 2. Open the PR's preview link. The app is fully usable from here, without sync.
 
 ## 2. Supabase
+Dashboard links below open your project; `_` is filled in when you pick it.
+
 1. Create a project at supabase.com.
 2. In **SQL Editor**, run `supabase/migrations/20261225000000_lifts.sql`.
-3. In **Authentication**, open the email sign-in settings. Keep new sign-ups and **Confirm email** on, and set the minimum password length to 8.
-4. In the **Authentication** email templates, replace two of them. The app asks for a typed code, so the default link emails won't work.
+3. In [**Authentication > Sign In / Providers**](https://supabase.com/dashboard/project/_/auth/providers), keep new sign-ups on. Under **Email**, keep **Confirm email** on and set the minimum password length to 8.
+4. Connect an email provider. On the Free plan, projects created since June 3, 2026 can't edit email templates until this is done, and Supabase's built-in email only reaches your own project team. With Resend:
+   1. At resend.com, add `hparpia.com` under **Domains**, add the DNS records it shows, and wait for **Verified**. Then create an API key.
+   2. In [**Authentication > Emails > SMTP Settings**](https://supabase.com/dashboard/project/_/auth/smtp), turn on custom SMTP: sender `pr@hparpia.com`, name `PR`, host `smtp.resend.com`, port `465`, username `resend`, password: the API key.
+5. In [**Authentication > Emails > Templates**](https://supabase.com/dashboard/project/_/auth/templates), replace two templates. The app asks for a typed code, so the default link emails won't work.
 
    | Template | Subject | Body |
    |---|---|---|
    | Confirm sign up | Your PR code | `supabase/templates/confirm-sign-up.html` |
    | Reset password | Your PR code | `supabase/templates/reset-password.html` |
 
-5. Link it to Vercel. Copy the project URL and publishable key from **Connect** in Supabase. In Vercel, **Settings > Environment Variables**, add them for Production and Preview:
+6. Link it to Vercel. Copy the project URL and publishable key from **Connect** in Supabase. In Vercel, **Settings > Environment Variables**, add them for Production and Preview:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_PUBLISHABLE_KEY` (starts with `sb_publishable_`; never use the secret key here)
-6. In Vercel, redeploy. The values are baked in when the app builds.
+7. In Vercel, redeploy. The values are baked in when the app builds.
 
-### Before anyone else signs up: email
-Supabase's built-in email is for testing. It only delivers to members of your Supabase project's team, 2 messages an hour. That's enough to create your own account. For everyone else, connect an email provider (Resend, Postmark and similar) under custom SMTP in **Authentication**, and verify `hparpia.com` with that provider. Supabase then starts at 30 messages an hour, which you can raise.
+Custom SMTP starts at 30 emails an hour. Raise it in **Authentication > Rate Limits**.
 
 Don't turn on Supabase's CAPTCHA setting: the app doesn't send CAPTCHA answers, so every sign-in would fail.
 
