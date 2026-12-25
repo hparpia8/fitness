@@ -11,7 +11,7 @@ import {
   type AuthResult,
 } from '../sync/auth'
 import { useAccount } from '../sync/useAccount'
-import { secondaryButton } from '../ui/styles'
+import { primaryButton, secondaryButton, textButton } from '../ui/styles'
 
 type Step = 'sign-in' | 'create' | 'forgot'
 
@@ -48,8 +48,9 @@ function read(form: HTMLFormElement, name: string) {
 
 /** Everything between "no account on this phone" and "signed in". */
 export function SignedOut() {
-  const { pendingCode } = useAccount()
-  const [step, setStep] = useState<Step>('sign-in')
+  const { hadAccount, pendingCode } = useAccount()
+  const [chosenStep, setStep] = useState<Step | null>(null)
+  const step = chosenStep ?? (hadAccount ? 'sign-in' : 'create')
   const [differentAccount, setDifferentAccount] = useState(false)
   // Kept only in memory, so a new account asks for its password once. After a restart it is asked again.
   const [password, setPassword] = useState('')
@@ -254,7 +255,7 @@ function AuthForm({ title, intro, action, children, onSubmit, links }: AuthFormP
         void run(() => onSubmit(form))
       }}
     >
-      <h3 ref={heading} tabIndex={-1} className="font-semibold">
+      <h3 ref={heading} tabIndex={-1} className="text-3xl font-extrabold tracking-tight">
         {title}
       </h3>
       <p className="mt-0.5 mb-4 wrap-break-word text-muted">{intro}</p>
@@ -268,18 +269,18 @@ function AuthForm({ title, intro, action, children, onSubmit, links }: AuthFormP
       <button
         type="submit"
         disabled={busy}
-        className="press mt-5 min-h-13 w-full rounded-card bg-accent px-4 text-lg font-semibold text-on-accent"
+        className={`mt-5 w-full ${primaryButton}`}
       >
         {busy ? 'One moment…' : action}
       </button>
-      <div className="mt-2 flex flex-wrap justify-center gap-x-4">
+      <div className="mt-4 flex flex-wrap gap-2">
         {links.map(({ label, onClick }) => (
           <button
             key={label}
             type="button"
             disabled={busy}
             onClick={() => void run(onClick)}
-            className="press min-h-11 rounded-lg px-3 font-semibold text-accent"
+            className={textButton}
           >
             {label}
           </button>

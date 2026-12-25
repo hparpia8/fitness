@@ -31,15 +31,23 @@ async function newPhone(browser: Browser) {
   return { context, page }
 }
 
+/** A new phone offers sign-up first. One that had an account goes straight to signing in. */
+async function openSignIn(page: Page) {
+  await page.getByRole('button', { name: /^Sign (up|in) to back up$/ }).first().click()
+  const existing = page.getByRole('button', { name: 'I already have an account' })
+  await expect(existing.or(page.getByRole('button', { name: 'Forgot password' }))).toBeVisible()
+  if (await existing.isVisible()) await existing.click()
+}
+
 async function signIn(page: Page, email: string, password = PASSWORD) {
-  await page.getByRole('button', { name: 'Sign in to back up' }).first().click()
+  await openSignIn(page)
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password').fill(password)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
 }
 
 const closeBackup = (page: Page) =>
-  page.getByRole('dialog', { name: 'Backup' }).getByRole('button', { name: 'Close' }).click()
+  page.getByRole('dialog', { name: 'Account' }).getByRole('button', { name: 'Close' }).click()
 
 test('lifts logged before sign-in and while offline reach a second device', async ({ browser }) => {
   const user = await createUser()
@@ -169,7 +177,7 @@ async function emailedCode(email: string, count = 1) {
 const newEmail = () => `${crypto.randomUUID()}@example.com`
 
 async function startAccount(page: Page, email: string, password = PASSWORD) {
-  await page.getByRole('button', { name: 'Sign in to back up' }).first().click()
+  await openSignIn(page)
   await page.getByRole('button', { name: 'Create account' }).click()
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password').fill(password)
@@ -264,7 +272,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test(`account screens are accessible in ${colorScheme}`, async ({ browser }) => {
     const { page } = await newPhone(browser)
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
-    await page.getByRole('button', { name: 'Sign in to back up' }).first().click()
+    await openSignIn(page)
     await checkAccessibility(page, 'Sign in')
     await page.getByRole('button', { name: 'Forgot password' }).click()
     await checkAccessibility(page, 'Reset password')
@@ -300,7 +308,7 @@ test('with email confirmation off, signs in at once, and says when it cannot sen
       json: { code: 400, error_code: 'email_address_not_authorized', msg: 'not authorized' },
     }),
   )
-  await page.getByRole('button', { name: 'Sign in to back up' }).first().click()
+  await openSignIn(page)
   await page.getByRole('button', { name: 'Forgot password' }).click()
   await page.getByLabel('Email').fill(email)
   await page.getByRole('button', { name: 'Email me a code' }).click()

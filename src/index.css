@@ -11,40 +11,42 @@
   --color-field: var(--field);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-on-accent-muted: var(--on-accent-muted);
   --color-danger: var(--danger);
-  --radius-card: 0.875rem;
+  --tracking-tighter: -0.04em;
+  --radius-card: 1.125rem;
+  --radius-panel: 1.75rem;
 }
 
 :root {
   color-scheme: light dark;
-  --ground: #f1f4f2;
+  --ground: #f1f1ef;
   --surface: #ffffff;
-  --pressed: #e4e9e6;
-  --ink: #111614;
-  --muted: #56605b;
-  --line: #dbe1de;
-  --field: #7f8a85;
-  --accent: #0a6b4d;
-  --on-accent: #ffffff;
+  --pressed: #e2e2de;
+  --ink: #14130f;
+  --muted: #5c5a52;
+  --line: #dddcd6;
+  --field: #85837a;
+  --accent: #ffcb1f;
+  --on-accent: #14130f;
+  --on-accent-muted: #5a4600;
   --danger: #b3261e;
-  --bar: rgb(248 250 249 / 0.92);
-  --scrim: rgb(10 16 13 / 0.4);
+  --bar: rgb(250 250 248 / 0.92);
+  --scrim: rgb(14 14 12 / 0.45);
   --settle: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ground: #111513;
-    --surface: #1c2220;
-    --pressed: #29312e;
-    --ink: #eef2f0;
-    --muted: #a4aea9;
-    --line: #2f3734;
-    --field: #78837e;
-    --accent: #62c99c;
-    --on-accent: #06231a;
+    --ground: #0e0e0c;
+    --surface: #1d1c19;
+    --pressed: #302e29;
+    --ink: #f5f4ef;
+    --muted: #a9a69b;
+    --line: #33312c;
+    --field: #7d7a70;
     --danger: #ff9289;
-    --bar: rgb(23 28 26 / 0.92);
+    --bar: rgb(22 21 19 / 0.92);
     --scrim: rgb(0 0 0 / 0.6);
   }
 }
@@ -52,6 +54,7 @@
 @media (prefers-contrast: more) {
   :root {
     --muted: var(--ink);
+    --on-accent-muted: var(--on-accent);
     --line: var(--field);
   }
 }
@@ -93,7 +96,7 @@
   input {
     /* Below 16px, iOS zooms the page when a field takes focus. */
     font-size: max(16px, 1rem);
-    caret-color: var(--accent);
+    caret-color: var(--ink);
   }
 
   ::selection {
@@ -107,7 +110,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--accent);
+    outline: 3px solid var(--ink);
     outline-offset: 2px;
   }
 
@@ -147,6 +150,40 @@
   @media (prefers-contrast: more) {
     background: var(--surface);
     border-top: 1px solid var(--field);
+  }
+}
+
+/* Fills the width it is given, up to a cap. --ems is roughly how many ems wide the text is. */
+@utility poster {
+  font-size: min(6.25rem, 100cqi / var(--ems));
+  line-height: 0.9;
+}
+
+/* A new best: the block refills with yellow while the number rises into place. */
+@utility record-fill {
+  animation: record-fill 620ms var(--settle);
+  @media (prefers-reduced-motion: reduce) {
+    animation: fade-in 240ms ease-out;
+  }
+}
+
+@utility record-rise {
+  animation: record-rise 620ms var(--settle);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes record-fill {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+@keyframes record-rise {
+  from {
+    transform: translateY(45%);
+    filter: blur(6px);
   }
 }
 

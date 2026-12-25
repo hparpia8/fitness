@@ -1,4 +1,5 @@
 import { CheckIcon } from './icons'
+import { textButton } from './styles'
 
 export interface NoticeContent {
   /** Changes with every notice so a repeat is announced again. */
@@ -14,7 +15,7 @@ export function Notice({ notice }: { notice: NoticeContent | null }) {
     <div role="status">
       {notice && (
         <div key={notice.key} className="arrive flex min-h-14 items-center gap-3 rounded-card bg-surface py-1.5 pr-1.5 pl-4">
-          <span className="text-accent">
+          <span>
             <CheckIcon />
           </span>
           <p className="min-w-0 flex-1 py-1 leading-snug">
@@ -25,7 +26,7 @@ export function Notice({ notice }: { notice: NoticeContent | null }) {
             <button
               type="button"
               onClick={notice.onUndo}
-              className="press min-h-11 min-w-11 rounded-lg px-3 font-semibold text-accent"
+              className={textButton}
             >
               Undo
             </button>

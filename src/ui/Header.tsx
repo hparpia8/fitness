@@ -6,19 +6,22 @@ import { CloudAlertIcon, CloudIcon, CloudOffIcon } from './icons'
 
 function useSyncStatus() {
   const { online, failed } = useSyncState()
-  const { account, loaded, pendingCode } = useAccount()
+  const { account, hadAccount, loaded, pendingCode } = useAccount()
   if (!online) return { icon: <CloudOffIcon />, text: 'Offline', label: 'Offline. Backup and export' }
   if (!syncConfigured || !loaded) return { icon: <CloudOffIcon />, text: null, label: 'Backup and export' }
   if (pendingCode) return { icon: <CloudOffIcon />, text: 'Enter code', label: 'Enter your emailed code' }
-  if (!account) return { icon: <CloudOffIcon />, text: 'Sign in', label: 'Sign in to back up' }
+  if (!account)
+    return hadAccount
+      ? { icon: null, text: 'Sign in', label: 'Sign in to back up' }
+      : { icon: null, text: 'Sign up', label: 'Sign up to back up' }
   if (failed) return { icon: <CloudAlertIcon />, text: 'Not synced', label: 'Not synced. Backup and export' }
   return { icon: <CloudIcon />, text: null, label: 'Backed up. Backup and export' }
 }
 
 export function Header({ title, onOpenBackup }: { title: string; onOpenBackup: () => void }) {
   return (
-    <header className="flex min-h-13 items-center justify-between gap-2 pt-1 pb-2">
-      <h1 tabIndex={-1} className="text-3xl font-bold tracking-tight">
+    <header className="flex min-h-14 items-center justify-between gap-2 py-1.5">
+      <h1 tabIndex={-1} className="text-4xl font-extrabold tracking-tighter">
         {title}
       </h1>
       <BackupButton onClick={onOpenBackup} />
@@ -33,7 +36,7 @@ function BackupButton({ onClick }: { onClick: () => void }): ReactNode {
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="press -mr-2 flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-medium text-muted"
+      className={`press flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-surface font-semibold whitespace-nowrap ${text ? 'px-4' : ''}`}
     >
       {text}
       {icon}

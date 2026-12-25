@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from 'react'
+import { textButton } from './styles'
 
 interface Props {
   open: boolean
@@ -116,7 +117,7 @@ export function Sheet({ open, onClose, title, children }: Props) {
         <button
           type="button"
           onClick={onClose}
-          className="press -mr-2 min-h-11 min-w-11 rounded-full px-2 font-semibold text-accent"
+          className={textButton}
         >
           Close
         </button>

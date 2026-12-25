@@ -4,7 +4,9 @@ import type { Library } from '../data/library'
 import { bestLift, formatDay, formatLift, newestFirst, type Lift } from '../domain/lifts'
 import { requestSync } from '../sync/sync'
 import { ChevronLeft, ChevronRight } from '../ui/icons'
+import { LiftNumber, RecordFace } from '../ui/LiftNumber'
 import { Notice } from '../ui/Notice'
+import { recordPanel, textButton } from '../ui/styles'
 import { useNotice } from '../ui/useNotice'
 import { EditSheet } from './EditSheet'
 
@@ -32,13 +34,27 @@ export function History({ library, exerciseId }: { library: Library; exerciseId:
     <>
       <a
         href="#/records"
-        className="-ml-2 inline-flex min-h-11 items-center gap-0.5 rounded-lg pr-3 font-medium text-accent"
+        className={`mt-1 inline-flex items-center gap-0.5 pl-2 ${textButton}`}
       >
         <ChevronLeft />
         Records
       </a>
-      <h1 tabIndex={-1} className="pt-1 pb-4 text-3xl leading-tight font-bold tracking-tight wrap-break-word">
-        {library.nameOf(exerciseId)}
+      <h1 tabIndex={-1} className={best ? `my-3 ${recordPanel}` : 'mt-4 text-3xl font-bold tracking-tight wrap-break-word'}>
+        {best ? (
+          <>
+            <span className="sr-only">{library.nameOf(exerciseId)}</span>
+            <span aria-hidden="true">
+              <RecordFace
+                name={library.nameOf(exerciseId)}
+                caption={`Best, ${formatDay(best.performed_on)}`}
+                lift={best}
+                chevron={false}
+              />
+            </span>
+          </>
+        ) : (
+          library.nameOf(exerciseId)
+        )}
       </h1>
 
       {lifts.length === 0 ? (
@@ -53,13 +69,16 @@ export function History({ library, exerciseId }: { library: Library; exerciseId:
                   setEditing(lift)
                   setOpen(true)
                 }}
-                className="flex min-h-15 w-full items-center gap-2 py-2 pr-3 pl-4 text-left -outline-offset-3 transition-colors active:bg-pressed"
+                className="flex min-h-19 w-full items-center gap-2 py-3 pr-3 pl-4 text-left -outline-offset-3 transition-colors active:bg-pressed"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block text-xl font-semibold tracking-tight tabular-nums">{formatLift(lift)}</span>
-                  <span className="block text-sm text-muted">{formatDay(lift.performed_on)}</span>
+                  <span className="sr-only">{formatLift(lift)} </span>
+                  <span className="block text-3xl">
+                    <LiftNumber {...lift} />
+                  </span>
+                  <span className="mt-1 block text-sm text-muted">{formatDay(lift.performed_on)}</span>
                 </span>
-                {lift === best && <span className="font-semibold text-accent">Best</span>}
+                {lift === best && <span className="rounded-full bg-accent px-3 py-1 text-sm font-bold text-on-accent">Best</span>}
                 <span className="text-muted">
                   <ChevronRight />
                 </span>
@@ -73,7 +92,7 @@ export function History({ library, exerciseId }: { library: Library; exerciseId:
         {failure}
       </p>
       {/* Kept above the tab bar so Undo is in reach however long the list is. */}
-      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+4rem)] mt-3 rounded-card shadow-lg empty:hidden">
+      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5rem)] mt-3 rounded-card shadow-lg empty:hidden">
         <Notice notice={notice} />
       </div>
 

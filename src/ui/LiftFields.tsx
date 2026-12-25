@@ -1,4 +1,5 @@
 import { useId, type Ref } from 'react'
+import { primaryButton } from './styles'
 import { formatDay, localDay, type Draft, type DraftField } from '../domain/lifts'
 
 interface Props {
@@ -7,13 +8,15 @@ interface Props {
   problem: { field: DraftField; message: string } | null
   weightRef: Ref<HTMLInputElement>
   repsRef: Ref<HTMLInputElement>
+  /** What the submit button says. */
+  action: string
 }
 
 const NUMBER_INPUT =
-  'w-full min-w-0 rounded-card border bg-surface py-3 text-center text-5xl leading-none font-semibold tracking-tight tabular-nums'
+  'w-full min-w-0 rounded-card border bg-surface py-3 text-center text-[3.5rem] leading-none font-extrabold tracking-tighter tabular-nums'
 
 /** The lift as it is spoken: weight × reps, then the day. Shared by Log and Edit. */
-export function LiftFields({ draft, onChange, problem, weightRef, repsRef }: Props) {
+export function LiftFields({ draft, onChange, problem, weightRef, repsRef, action }: Props) {
   const id = useId()
   const border = (field: DraftField) => (problem?.field === field ? 'border-danger' : 'border-field')
   const described = (field: DraftField) => (problem?.field === field ? `${id}-problem` : undefined)
@@ -21,11 +24,11 @@ export function LiftFields({ draft, onChange, problem, weightRef, repsRef }: Pro
   return (
     <div>
       <div className="grid grid-cols-[minmax(0,3fr)_auto_minmax(0,2fr)] items-end gap-x-2">
-        <label htmlFor={`${id}-weight`} className="mb-1.5 text-sm font-medium text-muted">
+        <label htmlFor={`${id}-weight`} className="mb-1 text-sm font-medium text-muted">
           Weight (lb)
         </label>
         <span aria-hidden="true" />
-        <label htmlFor={`${id}-reps`} className="mb-1.5 text-sm font-medium text-muted">
+        <label htmlFor={`${id}-reps`} className="mb-1 text-sm font-medium text-muted">
           Reps
         </label>
         <input
@@ -67,30 +70,35 @@ export function LiftFields({ draft, onChange, problem, weightRef, repsRef }: Pro
         {problem?.message}
       </p>
 
-      {/* The native picker sits invisibly over the row, so the row can say "Today". */}
-      <div className="relative mt-2 flex min-h-11 items-center justify-between rounded-lg px-1 focus-within:outline-3 focus-within:outline-accent">
-        <label htmlFor={`${id}-date`} className="text-muted">
-          Date
-        </label>
-        <span className="font-semibold text-accent" aria-hidden="true">
-          {formatDay(draft.date ?? localDay())}
-        </span>
-        <input
-          id={`${id}-date`}
-          name="date"
-          type="date"
-          required
-          value={draft.date ?? localDay()}
-          onChange={(event) => onChange({ ...draft, date: event.target.value || null })}
-          onClick={(event) => {
-            try {
-              event.currentTarget.showPicker()
-            } catch {
-              // iOS opens its own picker on tap.
-            }
-          }}
-          className="absolute inset-0 size-full cursor-pointer opacity-0"
-        />
+      <div className="mt-3 flex gap-3">
+        {/* The native picker sits invisibly over the button, so the button can say "Today". */}
+        <div className="press relative flex min-h-14 min-w-24 flex-col justify-center rounded-card bg-surface px-4 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink">
+          <label htmlFor={`${id}-date`} className="text-sm leading-tight text-muted">
+            Date
+          </label>
+          <span className="leading-tight font-semibold whitespace-nowrap" aria-hidden="true">
+            {formatDay(draft.date ?? localDay())}
+          </span>
+          <input
+            id={`${id}-date`}
+            name="date"
+            type="date"
+            required
+            value={draft.date ?? localDay()}
+            onChange={(event) => onChange({ ...draft, date: event.target.value || null })}
+            onClick={(event) => {
+              try {
+                event.currentTarget.showPicker()
+              } catch {
+                // iOS opens its own picker on tap.
+              }
+            }}
+            className="absolute inset-0 size-full cursor-pointer opacity-0"
+          />
+        </div>
+        <button type="submit" className={`${primaryButton} min-w-0 flex-1`}>
+          {action}
+        </button>
       </div>
     </div>
   )
