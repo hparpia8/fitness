@@ -10,7 +10,7 @@ web
 Vite, React, TypeScript, Tailwind, Dexie, vite-plugin-pwa, Supabase, Vercel.
 
 ## Users
-One person, on an iPhone, between sets, one hand, often with bad signal. The job: write down a lift before the next set, and check a best when choosing a weight.
+People who lift, on an iPhone, between sets, one hand, often with bad signal. The job: write down a lift before the next set, and check a best when choosing a weight.
 
 ## Product Purpose
 Logs lifts and shows the best one for each exercise. It works when a repeat exercise is logged in under 10 seconds and nothing is ever lost.
@@ -23,7 +23,7 @@ Installed to the Home Screen. Short, interrupted visits. Gyms are bright, dim or
 - Best is the heaviest weight; ties go to more reps. 0 lb is a bodyweight lift.
 - Never blocks or judges an entry. Pounds only.
 - 31 preloaded exercises, plus custom ones.
-- Backup is optional and in the background. Sign-in is email and password, with no public sign-up.
+- Backup is optional and in the background. Anyone can create an account with an email and password, confirmed by an emailed code.
 - Not in v1: charts, programs, timers, streaks, social, 1RM estimates.
 - Undecided: the final name. "PR" is a working name.
 

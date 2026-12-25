@@ -1,6 +1,6 @@
 # PR app
 
-Personal web app for logging gym PRs. One user, on an iPhone, between sets, one hand. Working name "PR"; final name is open.
+Web app for logging gym PRs, on an iPhone, between sets, one hand. Anyone can create an account; the app also works fully without one. Working name "PR"; final name is open.
 
 ## Rules of work
 - v1 ships as **one PR with the finished product** (Hussein's call, replacing one PR per step).
@@ -27,7 +27,7 @@ Vite, React, TypeScript (strict), Tailwind, Dexie (IndexedDB), vite-plugin-pwa, 
 - The UI reads and writes only IndexedDB. Supabase is background sync; no screen waits for the network.
 - Client-made UUIDs, soft deletes (`deleted_at`), an outbox that retries on open, on reconnect and after each save. Same row changed twice: last synced wins.
 - Must work in airplane mode from a cold start once installed.
-- Auth: email and password, public sign-up off. No magic links: on iOS they open Safari, not the installed app.
+- Auth: email and password, open sign-up (Hussein's call). Emails carry typed codes, never links: on iOS links open Safari, not the installed app. The app may be closed while someone reads the email, so a pending code survives a restart. Email wording lives in `supabase/templates/`.
 - Row level security on every table, `(select auth.uid()) = user_id`. SQL lives in `supabase/migrations/`.
 - Only the publishable key reaches the client. Never commit or print secrets.
 
@@ -48,4 +48,5 @@ Typecheck, lint, unit and Playwright tests pass; checked at 390px in light and d
 - [ ] impeccable on in claude.ai skills (cloud sessions don't load marketplaces from repo settings)
 - [ ] Before step 3: Vercel project linked to the repo
 - [ ] Before step 6: Supabase project (Free allows 2 active and pauses after a week idle); `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in Vercel
+- [ ] Before anyone else signs up: an email provider connected to Supabase (custom SMTP)
 - [ ] Before step 7: subdomain, suggested `pr.hparpia.com`

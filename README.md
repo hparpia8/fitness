@@ -1,6 +1,6 @@
 # PR
 
-Log a gym PR between sets, one-handed. Two tabs: **Log** and **Records**. Works in airplane mode; syncs in the background when you sign in.
+Log a gym PR between sets, one-handed. Two tabs: **Log** and **Records**. Works in airplane mode; syncs in the background if you create an account.
 
 | Log | Records | Log, dark | Records, dark |
 |---|---|---|---|
@@ -31,6 +31,6 @@ npm run test:sync
 - `src/data`: IndexedDB (Dexie). Every write also adds the row to an outbox, in one transaction.
 - `src/sync`: empties the outbox into Supabase, then downloads what changed. Screens never wait for it.
 - `src/screens`, `src/ui`: what you see.
-- `supabase/migrations`: tables and row level security.
+- `supabase/migrations`: tables and row level security. `supabase/templates`: the emails.
 
 Going live: [docs/launch.md](docs/launch.md). Product and design decisions: [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md).

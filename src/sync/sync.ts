@@ -1,12 +1,7 @@
 import { useSyncExternalStore } from 'react'
-import { adoptAccount, db, type Account } from '../data/db'
+import { db, type Account } from '../data/db'
+import { getClient, syncConfigured } from './client'
 import { syncOnce } from './engine'
-import type { Client } from './remote'
-
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
-
-export const syncConfigured = Boolean(url && key)
 
 export interface SyncState {
   online: boolean
@@ -29,27 +24,6 @@ function subscribe(listener: () => void) {
 }
 
 export const useSyncState = () => useSyncExternalStore(subscribe, () => state)
-
-let clientPromise: Promise<Client> | undefined
-
-/** Loaded on demand so opening the app never waits for it. */
-function getClient(): Promise<Client> {
-  clientPromise ??= import('./remote')
-    .then(({ connect }) => {
-      if (!url || !key) throw new Error('Sync is not configured')
-      const client = connect(url, key)
-      client.auth.onAuthStateChange((event) => {
-        // Fires on sign-out and when the server revokes the session. A failed refresh while offline does not.
-        if (event === 'SIGNED_OUT') void db.meta.delete('account')
-      })
-      return client
-    })
-    .catch((error: unknown) => {
-      clientPromise = undefined
-      throw error
-    })
-  return clientPromise
-}
 
 let again = false
 
@@ -99,46 +73,7 @@ async function withLock(work: () => Promise<void>): Promise<void> {
   else await work()
 }
 
-export type SignInResult = 'ok' | 'wrong-credentials' | 'unreachable' | 'different-account'
-
-let undecided: Account | null = null
-
-export async function signIn(email: string, password: string): Promise<SignInResult> {
-  try {
-    const client = await getClient()
-    const { data, error } = await client.auth.signInWithPassword({ email, password })
-    if (error) return error.status === 400 ? 'wrong-credentials' : 'unreachable'
-    const account = { user_id: data.user.id, email: data.user.email ?? email }
-    const owner = await db.getMeta<string>('owner')
-    if (owner && owner !== account.user_id) {
-      undecided = account
-      return 'different-account'
-    }
-    await adoptAccount(account)
-    void requestSync()
-    return 'ok'
-  } catch {
-    return 'unreachable'
-  }
-}
-
-/** Answers `different-account`: either copy this phone's lifts to the new account, or back out. */
-export async function resolveDifferentAccount(copyLifts: boolean): Promise<void> {
-  const account = undecided
-  undecided = null
-  if (!account) return
-  if (!copyLifts) return signOut()
-  await adoptAccount(account)
-  void requestSync()
-}
-
-export async function signOut(): Promise<void> {
-  await db.meta.delete('account')
-  update({ failed: false, lastSyncedAt: null })
-  const client = await getClient()
-  // Local scope works offline and leaves other devices signed in.
-  await client.auth.signOut({ scope: 'local' })
-}
+export const clearSyncResult = () => update({ failed: false, lastSyncedAt: null })
 
 export function startSync() {
   addEventListener('online', () => {

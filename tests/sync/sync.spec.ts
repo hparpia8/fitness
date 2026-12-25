@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { checkAccessibility } from '../accessibility'
 import { logLift, openRecords } from '../helpers'
 
 const URL = 'http://127.0.0.1:54321'
@@ -151,3 +152,132 @@ test('one user cannot read, change or plant another’s rows', async () => {
   expect((await asBob.from('lifts').upsert({ ...lift, user_id: alice.id }, { onConflict: 'user_id,id' })).error?.code).toBe('42501')
   expect((await asAlice.from('lifts').select('reps,deleted_at')).data).toEqual([{ reps: 10, deleted_at: null }])
 })
+
+/** The newest code emailed to an address, once at least `count` emails have arrived. */
+async function emailedCode(email: string, count = 1) {
+  let mails: string[] = []
+  await expect
+    .poll(async () => {
+      mails = (await (await fetch(`${URL}/mail/${encodeURIComponent(email)}`)).json()) as string[]
+      return mails.length
+    })
+    .toBeGreaterThanOrEqual(count)
+  const code = /<strong>(\d{6})<\/strong>/.exec(mails.at(-1) ?? '')?.[1]
+  if (!code) throw new Error(`No code in: ${mails.at(-1) ?? ''}`)
+  return code
+}
+
+const newEmail = () => `${crypto.randomUUID()}@example.com`
+
+async function startAccount(page: Page, email: string, password = PASSWORD) {
+  await page.getByRole('button', { name: 'Sign in to back up' }).first().click()
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Password').fill(password)
+  await page.getByRole('button', { name: 'Continue' }).click()
+}
+
+test('anyone can create an account with an emailed code, and their lifts come along', async ({ browser }) => {
+  const email = newEmail()
+  const { page } = await newPhone(browser)
+  await logLift(page, '225', '5', 'Bench Press')
+  await startAccount(page, email, 'short')
+  await expect(page.getByText('Use a password of 8 to 72 characters.')).toBeVisible()
+  await page.getByLabel('Password').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Continue' }).click()
+
+  await page.getByRole('textbox', { name: 'Code' }).fill('000000')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByText('That code is wrong or has expired')).toBeVisible()
+  await page.getByRole('button', { name: 'Send a new code' }).click()
+  await expect(page.getByText(`New code sent to ${email}.`)).toBeVisible()
+  await page.getByRole('textbox', { name: 'Code' }).fill(await emailedCode(email, 2))
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByText(/^Backed up at/)).toBeVisible()
+  expect((await (await apiAs(email)).from('lifts').select('weight')).data).toEqual([{ weight: 225 }])
+})
+
+test('waits for the code even if iOS closed the app, and a stranger’s password never opens the account', async ({ browser }) => {
+  const email = newEmail()
+  // Someone else starts an account with this address and a password they know.
+  const stranger = createClient(URL, KEY, { auth: { persistSession: false } })
+  expect((await stranger.auth.signUp({ email, password: 'strangers-password' })).error).toBeNull()
+
+  const { page } = await newPhone(browser)
+  await startAccount(page, email)
+  await expect(page.getByRole('heading', { name: 'Enter your code' })).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: 'Enter your emailed code' }).first().click()
+  await page.getByRole('textbox', { name: 'Code' }).fill(await emailedCode(email, 2))
+  // The password was only in memory, so it is asked for again.
+  await page.getByLabel('Password').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByText(/^Backed up at/)).toBeVisible()
+
+  expect((await stranger.auth.signInWithPassword({ email, password: 'strangers-password' })).error?.code).toBe(
+    'invalid_credentials',
+  )
+  await apiAs(email)
+})
+
+test('resets a forgotten password with an emailed code', async ({ browser }) => {
+  const user = await createUser()
+  const { page } = await newPhone(browser)
+  await startAccount(page, user.email)
+  await expect(page.getByText('That email already has an account.')).toBeVisible()
+  await page.getByRole('button', { name: 'I already have an account' }).click()
+  await page.getByRole('button', { name: 'Forgot password' }).click()
+  await page.getByLabel('Email').fill(user.email)
+  await page.getByRole('button', { name: 'Email me a code' }).click()
+  await page.getByRole('textbox', { name: 'Code' }).fill(await emailedCode(user.email))
+  await page.getByLabel('New password').fill('a-brand-new-password')
+  await page.getByRole('button', { name: 'Change password' }).click()
+  await expect(page.getByText(/^Backed up at/)).toBeVisible()
+  const client = createClient(URL, KEY, { auth: { persistSession: false } })
+  expect((await client.auth.signInWithPassword({ email: user.email, password: PASSWORD })).error?.code).toBe(
+    'invalid_credentials',
+  )
+  expect((await client.auth.signInWithPassword({ email: user.email, password: 'a-brand-new-password' })).error).toBeNull()
+})
+
+test('signing in before confirming asks for the code, and rate limits are explained', async ({ browser }) => {
+  const email = newEmail()
+  const client = createClient(URL, KEY, { auth: { persistSession: false } })
+  await client.auth.signUp({ email, password: PASSWORD })
+  const { page } = await newPhone(browser)
+  await signIn(page, email)
+  await expect(page.getByRole('heading', { name: 'Enter your code' })).toBeFocused()
+  await page.route('**/auth/v1/resend*', (route) =>
+    route.fulfill({
+      status: 429,
+      headers: { 'access-control-allow-origin': '*' },
+      json: { code: 429, error_code: 'over_email_send_rate_limit', msg: 'wait' },
+    }),
+  )
+  await page.getByRole('button', { name: 'Send a new code' }).click()
+  await expect(page.getByText('Too many tries. Wait a minute, then try again.')).toBeVisible()
+  await page.getByRole('textbox', { name: 'Code' }).fill(await emailedCode(email, 2))
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByText(/^Backed up at/)).toBeVisible()
+})
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`account screens are accessible in ${colorScheme}`, async ({ browser }) => {
+    const { page } = await newPhone(browser)
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+    await page.getByRole('button', { name: 'Sign in to back up' }).first().click()
+    await checkAccessibility(page, 'Sign in')
+    await page.getByRole('button', { name: 'Forgot password' }).click()
+    await checkAccessibility(page, 'Reset password')
+    await page.getByRole('button', { name: 'Back to sign in' }).click()
+    await closeBackup(page)
+    await startAccount(page, newEmail(), 'short')
+    await checkAccessibility(page, 'Create account, problem')
+    await page.getByLabel('Password').fill(PASSWORD)
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await expect(page.getByRole('textbox', { name: 'Code' })).toBeVisible()
+    await page.reload()
+    await page.getByRole('button', { name: 'Enter your emailed code' }).first().click()
+    await checkAccessibility(page, 'Enter code')
+  })
+}

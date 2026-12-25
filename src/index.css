@@ -112,7 +112,8 @@
   }
 
   h1:focus,
-  h2:focus {
+  h2:focus,
+  h3:focus {
     outline: none;
   }
 }
