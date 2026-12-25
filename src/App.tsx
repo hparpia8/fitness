@@ -7,6 +7,7 @@ import { Log } from './screens/Log'
 import { Records } from './screens/Records'
 import { LogIcon, RecordsIcon } from './ui/icons'
 import { parseRoute, useHash } from './ui/route'
+import { primaryButton } from './ui/styles'
 import { UpdatePrompt } from './ui/UpdatePrompt'
 
 const TITLES = { log: 'Log', records: 'Records', history: 'Records' }
@@ -47,7 +48,7 @@ export function App() {
     <>
       <main
         ref={main}
-        className="mx-auto max-w-[34rem] px-4 pt-[env(safe-area-inset-top)] pb-[calc(env(safe-area-inset-bottom)+5rem)]"
+        className="mx-auto max-w-[34rem] px-4 pt-[env(safe-area-inset-top)] pb-[calc(env(safe-area-inset-bottom)+6rem)]"
       >
         {library && (
           <>
@@ -81,9 +82,11 @@ function Tab({ href, label, icon, current }: { href: string; label: string; icon
     <a
       href={href}
       aria-current={current ? 'page' : undefined}
-      className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium -outline-offset-3 ${current ? 'text-accent' : 'text-muted'}`}
+      className={`flex min-h-14 flex-col items-center justify-center gap-1 pt-1.5 text-xs font-semibold -outline-offset-3 ${current ? 'text-ink' : 'text-muted'}`}
     >
-      {icon}
+      <span className={`flex h-8 w-16 items-center justify-center rounded-full transition-colors ${current ? 'bg-accent text-on-accent' : ''}`}>
+        {icon}
+      </span>
       {label}
     </a>
   )
@@ -97,7 +100,7 @@ function Failure() {
       <button
         type="button"
         onClick={() => location.reload()}
-        className="press mt-5 min-h-12 rounded-card bg-accent px-6 font-semibold text-on-accent"
+        className={`mt-5 ${primaryButton}`}
       >
         Reload
       </button>

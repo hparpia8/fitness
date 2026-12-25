@@ -24,6 +24,9 @@ test('logs a first lift and keeps it after a reload', async ({ page }) => {
   await page.reload()
   // Reopens on the last exercise, ready for two numbers and Save.
   await expect(page.getByRole('button', { name: 'Bench Press Best 225 lb × 5, Today' })).toBeVisible()
+  // iPhone 14: 844px, less the 47px status bar and about 335px of keypad.
+  const box = await save(page).boundingBox()
+  expect((box?.y ?? 999) + (box?.height ?? 0), 'Save stays above the keypad').toBeLessThan(462)
   await openRecords(page)
   await expect(page.getByRole('link', { name: 'Bench Press Today 225 lb × 5' })).toBeVisible()
 })

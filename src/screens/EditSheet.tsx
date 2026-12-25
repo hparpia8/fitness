@@ -86,13 +86,8 @@ export function EditSheet({ lift, exerciseName, open, onClose, onSaved, onDelete
           problem={problem}
           weightRef={weightRef}
           repsRef={repsRef}
+          action="Save changes"
         />
-        <button
-          type="submit"
-          className="press mt-2 min-h-13 w-full rounded-card bg-accent px-4 text-lg font-semibold text-on-accent"
-        >
-          Save changes
-        </button>
         <button
           type="button"
           onClick={() => void remove()}

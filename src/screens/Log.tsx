@@ -14,9 +14,10 @@ import {
 } from '../domain/lifts'
 import { requestSync } from '../sync/sync'
 import { Header } from '../ui/Header'
-import { ChevronRight } from '../ui/icons'
 import { LiftFields } from '../ui/LiftFields'
+import { RecordFace } from '../ui/LiftNumber'
 import { Notice } from '../ui/Notice'
+import { recordPanel } from '../ui/styles'
 import { useNotice } from '../ui/useNotice'
 import { ExercisePicker } from './ExercisePicker'
 
@@ -27,6 +28,8 @@ export function Log({ library, onOpenBackup }: { library: Library; onOpenBackup:
   const [problem, setProblem] = useState<{ field: DraftField; message: string } | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
   const { notice, show, clear } = useNotice()
+  /** The lift that just became a best, so only that change is animated. */
+  const [newBest, setNewBest] = useState<string | null>(null)
   const saving = useRef(false)
   const weightRef = useRef<HTMLInputElement>(null)
   const repsRef = useRef<HTMLInputElement>(null)
@@ -34,6 +37,8 @@ export function Log({ library, onOpenBackup }: { library: Library; onOpenBackup:
   // Opens on the last exercise logged, so repeating one is just two numbers and Save.
   const exerciseId = picked ?? library.recentIds[0] ?? null
   const best = exerciseId ? bestLift(library.liftsByExercise.get(exerciseId) ?? []) : undefined
+
+  const rising = best !== undefined && best.id === newBest
 
   function pick(id: string) {
     // iOS only raises the keypad if focus moves inside the tap itself, so close the sheet synchronously.
@@ -70,6 +75,7 @@ export function Log({ library, onOpenBackup }: { library: Library; onOpenBackup:
     saving.current = true
     try {
       const lift = await addLift({ exercise_id: exerciseId, ...parsed.value })
+      if (!best || beats(lift, best)) setNewBest(lift.id)
       setPicked(exerciseId)
       setDraft(emptyDraft)
       setProblem(null)
@@ -114,26 +120,35 @@ export function Log({ library, onOpenBackup }: { library: Library; onOpenBackup:
         <button
           type="button"
           onClick={() => setPickerOpen(true)}
-          className="press flex min-h-17 w-full items-center gap-3 rounded-card bg-surface py-2.5 pr-3 pl-4 text-left"
+          className={`press ${recordPanel}`}
         >
-          <span className="min-w-0 flex-1">
-            <span className="block text-xl leading-tight font-semibold tracking-tight wrap-break-word">
-              {exerciseId ? library.nameOf(exerciseId) : 'Choose exercise'}
+          {rising && (
+            <span key={best.id} aria-hidden="true" className="absolute inset-0 bg-ink">
+              <span className="record-fill block size-full bg-accent" />
             </span>
-            <span className="mt-0.5 block text-sm text-muted tabular-nums">
-              {best
-                ? `Best ${formatLift(best)}, ${formatDay(best.performed_on)}`
-                : exerciseId
-                  ? 'No lifts yet'
-                  : 'Pick from the list or add your own'}
+          )}
+          {best && (
+            <span className="sr-only">
+              {library.nameOf(best.exercise_id)} Best {formatLift(best)}, {formatDay(best.performed_on)}
             </span>
-          </span>
-          <span className="text-muted">
-            <ChevronRight />
+          )}
+          <span key={best?.id} aria-hidden={best !== undefined}>
+            <RecordFace
+              name={exerciseId ? library.nameOf(exerciseId) : 'Choose exercise'}
+              caption={
+                best
+                  ? `Best, ${formatDay(best.performed_on)}`
+                  : exerciseId
+                    ? 'No lifts yet'
+                    : 'Pick from the list or add your own'
+              }
+              lift={best}
+              numberClass={rising ? 'record-rise' : ''}
+            />
           </span>
         </button>
 
-        <div className="mt-4">
+        <div className="mt-3">
           <LiftFields
             draft={draft}
             onChange={(next) => {
@@ -143,15 +158,9 @@ export function Log({ library, onOpenBackup }: { library: Library; onOpenBackup:
             problem={problem}
             weightRef={weightRef}
             repsRef={repsRef}
+            action="Save"
           />
         </div>
-
-        <button
-          type="submit"
-          className="press mt-2 min-h-13 w-full rounded-card bg-accent px-4 text-lg font-semibold text-on-accent"
-        >
-          Save
-        </button>
       </form>
 
       <p role="alert" className="font-medium text-danger not-empty:mt-3">

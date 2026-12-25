@@ -9,7 +9,7 @@ const browser = await chromium.launch()
 async function render(file, size, source, scale = 1) {
   const page = await browser.newPage({ viewport: { width: size, height: size } })
   await page.setContent(
-    `<body style="margin:0;background:${scale < 1 ? '#0a6b4d' : 'transparent'}"><div style="width:${size}px;height:${size}px;transform:scale(${scale})">${source}</div>`,
+    `<body style="margin:0;background:${scale < 1 ? '#ffcb1f' : 'transparent'}"><div style="width:${size}px;height:${size}px;transform:scale(${scale})">${source}</div>`,
   )
   await writeFile(`public/${file}`, await page.screenshot({ omitBackground: true }))
   await page.close()

@@ -13,7 +13,7 @@ export function BackupSheet({ open, onClose }: { open: boolean; onClose: () => v
   const [exportFailed, setExportFailed] = useState(false)
 
   return (
-    <Sheet open={open} onClose={onClose} title="Backup">
+    <Sheet open={open} onClose={onClose} title={syncConfigured ? 'Account' : 'Backup'}>
       <div className="overflow-y-auto px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
         {!syncConfigured ? (
           <p className="text-muted">Lifts are saved on this phone only. Sync isn’t set up for this copy of the app.</p>
