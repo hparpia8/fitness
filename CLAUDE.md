@@ -3,12 +3,12 @@
 Personal web app for logging gym PRs. One user, on an iPhone, between sets, one hand. Working name "PR"; final name is open.
 
 ## Rules of work
-- **Do one step of PLAN.md at a time.** Finish it, open a PR, report, then STOP. Start the next step only when Hussein says so.
-- One branch and one PR per step. Never merge, never push to `main`. Hussein merges.
+- v1 ships as **one PR with the finished product** (Hussein's call, replacing one PR per step).
+- Never merge, never push to `main`. Hussein merges.
 - Greenfield: don't read, copy or reference `liftline` or any earlier PR app (code, design, copy or data).
 - Not in PLAN.md means not in the app. Suggest it in the report instead.
 - Report: what changed, how to try it on a phone, what's untested, what Hussein must do next.
-- Tick the step in PLAN.md in the same PR.
+- Tick finished steps in PLAN.md in the same PR.
 
 ## Product
 Two tabs, nothing else in the tab bar:
@@ -36,6 +36,9 @@ Vite, React, TypeScript (strict), Tailwind, Dexie (IndexedDB), vite-plugin-pwa, 
 - Follow Apple's Human Interface Guidelines: system font stack, 44px minimum targets, safe areas, bottom tab bar, sheets, light and dark. No Apple logos, images or bundled SF fonts.
 - Minimal: one accent colour, one primary action per screen, numbers largest, tabular digits, numeric keypad for weight and reps, inputs 16px or larger so iOS doesn't zoom.
 - WCAG 2.2 AA, reduced motion respected. Every screen has empty, offline and error states.
+
+## Commands
+`npm run dev`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, then `npm run test:e2e` (tests the build) and `npm run test:sync` (real local Supabase, no cloud project).
 
 ## Done means
 Typecheck, lint, unit and Playwright tests pass; checked at 390px in light and dark; Vercel preview builds.
