@@ -1,0 +1,153 @@
+import { createClient } from '@supabase/supabase-js'
+import { expect, test, type Browser, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { logLift, openRecords } from '../helpers'
+
+const URL = 'http://127.0.0.1:54321'
+const KEY = 'sb_publishable_local'
+const PASSWORD = 'correct-horse-battery'
+
+async function createUser() {
+  const admin = createClient(URL, readFileSync('.local-supabase/service-role.jwt', 'utf8'), {
+    auth: { persistSession: false },
+  })
+  const email = `${crypto.randomUUID()}@example.com`
+  const { data, error } = await admin.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true })
+  if (error) throw error
+  return { id: data.user.id, email }
+}
+
+async function apiAs(email: string) {
+  const client = createClient(URL, KEY, { auth: { persistSession: false } })
+  const { error } = await client.auth.signInWithPassword({ email, password: PASSWORD })
+  if (error) throw error
+  return client
+}
+
+async function newPhone(browser: Browser) {
+  const context = await browser.newContext()
+  const page = await context.newPage()
+  await page.goto('/')
+  return { context, page }
+}
+
+async function signIn(page: Page, email: string, password = PASSWORD) {
+  await page.getByRole('button', { name: 'Sign in to back up' }).first().click()
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Password').fill(password)
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+}
+
+const closeBackup = (page: Page) =>
+  page.getByRole('dialog', { name: 'Backup' }).getByRole('button', { name: 'Close' }).click()
+
+test('lifts logged before sign-in and while offline reach a second device', async ({ browser }) => {
+  const user = await createUser()
+  const { page: first, context } = await newPhone(browser)
+  await logLift(first, '225', '5', 'Bench Press')
+  await signIn(first, user.email)
+  await expect(first.getByText(/^Backed up at/)).toBeVisible()
+  await closeBackup(first)
+
+  await context.setOffline(true)
+  await first.getByRole('button', { name: /^Bench Press/ }).click()
+  await first.getByRole('searchbox').fill('Zercher Squat')
+  await first.getByRole('button', { name: /^Add/ }).click()
+  await expect(first.getByRole('textbox', { name: 'Weight (lb)' })).toBeFocused()
+  await logLift(first, '155', '5')
+  await first.getByRole('button', { name: /^Offline/ }).click()
+  await expect(first.getByText('Offline. 2 changes will upload when you’re back.')).toBeVisible()
+  await context.setOffline(false)
+  await expect(first.getByText(/^Backed up at/)).toBeVisible()
+
+  const { page: second } = await newPhone(browser)
+  await signIn(second, user.email)
+  await expect(second.getByText(/^Backed up at/)).toBeVisible()
+  await closeBackup(second)
+  await openRecords(second)
+  await expect(second.getByRole('link', { name: /Bench Press Today 225 lb × 5/ })).toBeVisible()
+  await expect(second.getByRole('link', { name: /Zercher Squat Today 155 lb × 5/ })).toBeVisible()
+
+  // And back again: a delete on the second device reaches the first.
+  await second.getByRole('link', { name: /Bench Press/ }).click()
+  await second.getByRole('button', { name: /225 lb/ }).click()
+  await second.getByRole('button', { name: 'Delete entry' }).click()
+  const api = await apiAs(user.email)
+  await expect
+    .poll(async () => (await api.from('lifts').select('id').not('deleted_at', 'is', null)).data?.length)
+    .toBe(1)
+  await first.getByRole('button', { name: 'Sync now' }).click()
+  await closeBackup(first)
+  await openRecords(first)
+  await expect(first.getByRole('link', { name: /Zercher Squat/ })).toBeVisible()
+  await expect(first.getByRole('link', { name: /Bench Press/ })).toBeHidden()
+})
+
+test('stays signed in offline after a cold start with an expired session', async ({ browser }) => {
+  const user = await createUser()
+  const { page, context } = await newPhone(browser)
+  await signIn(page, user.email)
+  await expect(page.getByText(/^Backed up at/)).toBeVisible()
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((name) => name.endsWith('-auth-token'))
+    if (!key) throw new Error('no session')
+    const session = JSON.parse(localStorage.getItem(key) ?? '') as { expires_at: number }
+    localStorage.setItem(key, JSON.stringify({ ...session, expires_at: 1 }))
+  })
+  await context.setOffline(true)
+  await page.reload()
+  await logLift(page, '315', '2', 'Deadlift')
+  await page.getByRole('button', { name: /^Offline/ }).click()
+  await expect(page.getByText(user.email)).toBeVisible()
+  await context.setOffline(false)
+  await expect(page.getByText(/^Backed up at/)).toBeVisible()
+})
+
+test('explains a wrong password, and signing out keeps the lifts', async ({ browser }) => {
+  const user = await createUser()
+  const { page } = await newPhone(browser)
+  await signIn(page, user.email, 'wrong')
+  await expect(page.getByText('That email and password don’t match an account.')).toBeVisible()
+  await page.getByLabel('Password').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+  await expect(page.getByText(/^Backed up at/)).toBeVisible()
+  await closeBackup(page)
+  await logLift(page, '225', '5', 'Bench Press')
+  await page.getByRole('button', { name: /^Backed up/ }).click()
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByLabel('Email')).toBeVisible()
+  await closeBackup(page)
+  await expect(page.getByRole('button', { name: /Bench Press Best 225/ })).toBeVisible()
+
+  // A different account is asked about first, then gets a copy.
+  const other = await createUser()
+  await signIn(page, other.email)
+  await page.getByRole('button', { name: 'Copy lifts and sign in' }).click()
+  await expect(page.getByText(/^Backed up at/)).toBeVisible()
+  expect((await (await apiAs(other.email)).from('lifts').select('weight')).data).toEqual([{ weight: 225 }])
+})
+
+test('one user cannot read, change or plant another’s rows', async () => {
+  const [alice, bob] = await Promise.all([createUser(), createUser()])
+  const [asAlice, asBob] = await Promise.all([apiAs(alice.email), apiAs(bob.email)])
+  const lift = { id: crypto.randomUUID(), exercise_id: 'dip', weight: 0, reps: 10, performed_on: '2026-01-01' }
+  const exercise = { id: crypto.randomUUID(), name: 'Secret Squat' }
+  expect((await asAlice.from('lifts').insert(lift)).error).toBeNull()
+  expect((await asAlice.from('exercises').insert(exercise)).error).toBeNull()
+
+  for (const table of ['lifts', 'exercises']) {
+    expect((await asAlice.from(table).select('id')).data).toHaveLength(1)
+    expect((await asBob.from(table).select('id')).data).toEqual([])
+    const change = await asBob.from(table).update({ deleted_at: '2026-01-01' }).eq('user_id', alice.id).select()
+    expect(change.data).toEqual([])
+    // Even its owner cannot hard-delete.
+    expect((await asAlice.from(table).delete().eq('user_id', alice.id)).error?.code).toBe('42501')
+    const anonymous = createClient(URL, KEY, { auth: { persistSession: false } })
+    expect((await anonymous.from(table).select('id')).error?.code).toBe('42501')
+  }
+  const planted = { ...lift, id: crypto.randomUUID(), user_id: alice.id }
+  expect((await asBob.from('lifts').insert(planted)).error?.code).toBe('42501')
+  expect((await asBob.from('lifts').upsert({ ...lift, user_id: alice.id }, { onConflict: 'user_id,id' })).error?.code).toBe('42501')
+  expect((await asAlice.from('lifts').select('reps,deleted_at')).data).toEqual([{ reps: 10, deleted_at: null }])
+})
