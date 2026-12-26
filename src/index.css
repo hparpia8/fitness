@@ -1,0 +1,287 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --color-*: initial;
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-pressed: var(--pressed);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-on-accent-muted: var(--on-accent-muted);
+  --color-danger: var(--danger);
+  --color-bar-highlight: var(--bar-highlight);
+  --radius-card: 1rem;
+}
+
+:root {
+  color-scheme: light dark;
+  --ground: #f1f1ef;
+  --surface: #ffffff;
+  --pressed: #e2e2de;
+  --ink: #14130f;
+  --muted: #5c5a52;
+  --line: #dddcd6;
+  --field: #85837a;
+  --accent: #ffcb1f;
+  --on-accent: #14130f;
+  --on-accent-muted: #5a4600;
+  --danger: #b3261e;
+  --bar: rgb(255 255 255 / 0.88);
+  --bar-edge: rgb(20 19 15 / 0.08);
+  --bar-highlight: rgb(20 19 15 / 0.09);
+  --scrim: rgb(14 14 12 / 0.45);
+  --settle: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0e0e0c;
+    --surface: #1d1c19;
+    --pressed: #302e29;
+    --ink: #f5f4ef;
+    --muted: #a9a69b;
+    --line: #33312c;
+    --field: #7d7a70;
+    --danger: #ff9289;
+    --bar: rgb(38 36 32 / 0.88);
+    --bar-edge: rgb(245 244 239 / 0.12);
+    --bar-highlight: rgb(245 244 239 / 0.14);
+    --scrim: rgb(0 0 0 / 0.6);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --muted: var(--ink);
+    --on-accent-muted: var(--on-accent);
+    --line: var(--field);
+  }
+}
+
+@layer base {
+  html {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--ground);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    accent-color: var(--accent);
+    scrollbar-color: var(--field) transparent;
+  }
+
+  /* iOS only: follow the text size set in Settings. */
+  @supports (-webkit-touch-callout: none) {
+    html {
+      font: -apple-system-body;
+    }
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+  }
+
+  button {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input {
+    /* Below 16px, iOS zooms the page when a field takes focus. */
+    font-size: max(16px, 1rem);
+    caret-color: var(--ink);
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  h1:focus,
+  h2:focus,
+  h3:focus {
+    outline: none;
+  }
+}
+
+@utility press {
+  transition:
+    transform 180ms var(--settle),
+    background-color 180ms var(--settle);
+  &:active {
+    transform: scale(0.98);
+    transition-duration: 60ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: background-color;
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+/* Floats over the content, clear of the home indicator. */
+@utility tab-bar {
+  margin-bottom: max(0.75rem, env(safe-area-inset-bottom) - 0.75rem);
+  border: 1px solid var(--bar-edge);
+  background: var(--bar);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.14);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @media (prefers-contrast: more) {
+    border-color: var(--field);
+    background: var(--surface);
+  }
+}
+
+/* The highlight behind the current tab. It slides across when the tab changes. */
+@utility tab-highlight {
+  transition: transform 340ms var(--settle);
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* As large as fits the width it is given, up to a cap. --ems is roughly how many ems wide the text is. */
+@utility fit-width {
+  font-size: max(16px, min(4.5rem, 100cqi / var(--ems)));
+}
+
+/* Weight and reps share one size: the largest at which both fit their cells (3/5 and 2/5 of the card). */
+@utility entry-size {
+  font-size: max(16px, min(2.5rem, (60cqi - 2rem) / var(--weight-ems), (40cqi - 2rem) / var(--reps-ems)));
+}
+
+/* A new best: yellow fills the exercise row from the left, and stays until the next lift is typed. */
+@utility record-fill {
+  animation: record-fill 620ms var(--settle);
+  @media (prefers-reduced-motion: reduce) {
+    animation: fade-in 240ms ease-out;
+  }
+}
+
+@keyframes record-fill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@utility arrive {
+  animation: arrive 240ms var(--settle);
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: fade-in;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Sheets close by removing [open], so the app behind is usable at once and the exit is only visual. */
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 30;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 34rem;
+  height: calc(100dvh - env(safe-area-inset-top) - 0.75rem);
+  max-height: none;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--ground);
+  color: var(--ink);
+  box-shadow: 0 -4px 32px rgb(0 0 0 / 0.16);
+  transform: translateY(100%);
+  transition:
+    transform 340ms var(--settle),
+    opacity 160ms ease-out,
+    display 340ms allow-discrete,
+    overlay 340ms allow-discrete;
+}
+
+.sheet:not([open]) {
+  pointer-events: none;
+}
+
+.sheet[open] {
+  display: flex;
+  transform: none;
+}
+
+.sheet[data-dragging] {
+  transition: none;
+}
+
+.sheet::backdrop {
+  background: var(--scrim);
+  opacity: 0;
+  transition:
+    opacity 240ms ease-out,
+    display 240ms allow-discrete,
+    overlay 240ms allow-discrete;
+}
+
+.sheet[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .sheet[open] {
+    transform: translateY(100%);
+  }
+  .sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transform: none;
+    opacity: 0;
+  }
+  .sheet[open] {
+    opacity: 1;
+  }
+  @starting-style {
+    .sheet[open] {
+      transform: none;
+      opacity: 0;
+    }
+  }
+}
