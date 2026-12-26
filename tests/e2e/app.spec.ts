@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 
 const weight = (page: Page) => page.getByRole('textbox', { name: 'Weight (lb)' })
 const reps = (page: Page) => page.getByRole('textbox', { name: 'Reps' })
-const exercise = (page: Page) => page.getByRole('button', { name: /^Exercise/ })
+const exercise = (page: Page) => page.getByRole('button', { name: /^(Exercise:|Choose exercise)/ })
 const save = (page: Page) => page.getByRole('button', { name: 'Save', exact: true })
 
 test('logs a first lift and keeps it after a reload', async ({ page }) => {
@@ -24,7 +24,7 @@ test('logs a first lift and keeps it after a reload', async ({ page }) => {
   await logLift(page, '225', '5')
   await page.reload()
   // Reopens on the last exercise, ready for two numbers and Save.
-  await expect(exercise(page)).toHaveAccessibleName('Exercise Bench Press')
+  await expect(exercise(page)).toHaveAccessibleName(/^Exercise: Bench Press/)
   await expect(page.getByText('Best 225 lb × 5, Today')).toBeVisible()
   // iPhone 14: 844px, less the 47px status bar and about 335px of keypad.
   const box = await save(page).boundingBox()
@@ -126,7 +126,7 @@ test('plans a workout, logs from it, then edits and deletes it', async ({ page }
   // In the order they were picked, not A to Z.
   await expect(page.getByRole('listitem')).toHaveText([/^Overhead Press/, /^Bench Press/])
   await page.getByRole('link', { name: 'Bench Press' }).click()
-  await expect(exercise(page)).toHaveAccessibleName('Exercise Bench Press')
+  await expect(exercise(page)).toHaveAccessibleName(/^Exercise: Bench Press/)
   await logLift(page, '225', '5')
   await page.reload()
   await openPlan(page)

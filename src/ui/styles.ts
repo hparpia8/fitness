@@ -7,11 +7,11 @@ export const textButton = `${compact} [--fill:var(--pressed)] text-ink`
 /** Ends a form of its own, such as sign-up, so it spans the fields above it. */
 export const submitButton = 'press min-h-11 w-full rounded-card bg-accent px-4 font-semibold text-on-accent'
 export const secondaryButton = 'press min-h-11 w-full rounded-card bg-surface px-4'
-export const card = 'overflow-hidden rounded-card bg-surface'
+export const card = 'overflow-hidden rounded-card bg-surface shadow-card'
 /** A full-width row in a card that does something. */
 export const rowButton =
   'min-h-11 w-full px-3.5 py-2 text-left -outline-offset-3 transition-colors active:bg-pressed disabled:text-muted'
-export const backLink = 'press -ml-1.5 inline-flex min-h-11 items-center gap-0.5 pr-3 text-[0.9375rem] font-medium'
+export const backLink = 'press -ml-1.5 inline-flex min-h-[min(2.75rem,60px)] items-center gap-0.5 pr-3 text-[min(0.9375rem,36px)] font-medium'
 /** Yellow, small: this lift is the best one. */
 export const bestTag = 'rounded-md bg-accent px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-on-accent'
 export const pageTitle = 'text-[min(1.25rem,10vw)] leading-tight font-bold tracking-tight wrap-break-word'

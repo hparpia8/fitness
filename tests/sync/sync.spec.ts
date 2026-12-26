@@ -58,7 +58,7 @@ test('lifts logged before sign-in and while offline reach a second device', asyn
   await openLog(first)
 
   await context.setOffline(true)
-  await first.getByRole('button', { name: /^Exercise/ }).click()
+  await first.getByRole('button', { name: /^Exercise:/ }).click()
   await first.getByRole('searchbox').fill('Zercher Squat')
   await first.getByRole('button', { name: /^Add/ }).click()
   await expect(first.getByRole('textbox', { name: 'Weight (lb)' })).toBeFocused()

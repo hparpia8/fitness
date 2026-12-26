@@ -1,6 +1,5 @@
 import type { Library } from '../data/library'
 import { bestLift, formatDay, formatLift, type Lift } from '../domain/lifts'
-import { Header } from '../ui/Header'
 import { ChevronRight } from '../ui/icons'
 import { LiftNumber } from '../ui/LiftNumber'
 import { historyHref } from '../ui/route'
@@ -22,7 +21,6 @@ export function Records({ library }: { library: Library }) {
 
   return (
     <>
-      <Header title="Records" />
       {rows.length > 0 ? (
         <ul className={`divide-y divide-line ${card}`}>
           {rows.map(({ id, name, best }) => (

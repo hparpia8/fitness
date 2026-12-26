@@ -3,7 +3,6 @@ import { deleteWorkout, restoreWorkout, type Workout } from '../data/db'
 import type { Library } from '../data/library'
 import { bestLift, formatLift } from '../domain/lifts'
 import { requestSync } from '../sync/sync'
-import { Header } from '../ui/Header'
 import { ChevronRight } from '../ui/icons'
 import { FloatingNotice } from '../ui/Notice'
 import { card, primaryButton } from '../ui/styles'
@@ -49,7 +48,6 @@ export function Plan({ library, onChoose }: { library: Library; onChoose: (exerc
 
   return (
     <>
-      <Header title="Plan">{workouts.length > 0 && add}</Header>
       {workouts.length === 0 ? (
         <div className="pt-24 text-center">
           <p className="font-semibold">No workouts yet</p>
@@ -61,14 +59,14 @@ export function Plan({ library, onChoose }: { library: Library; onChoose: (exerc
       ) : (
         <>
           {workouts.map((workout) => (
-            <section key={workout.id} className="mb-3">
+            <section key={workout.id} className={`mb-3 ${card}`}>
               <div className="flex items-center justify-between gap-3">
                 <h2 className="min-w-0 pl-3.5 leading-tight font-semibold wrap-break-word">{workout.name}</h2>
                 <button type="button" aria-label={`Edit ${workout.name}`} onClick={() => edit(workout)} className="press min-h-11 min-w-11 px-3.5 text-sm font-medium text-muted">
                   Edit
                 </button>
               </div>
-              <ul className={`divide-y divide-line ${card}`}>
+              <ul className="divide-y divide-line border-t border-line">
                 {workout.exercise_ids.map((id) => {
                   const best = bestLift(library.liftsByExercise.get(id) ?? [])
                   return (
@@ -92,6 +90,7 @@ export function Plan({ library, onChoose }: { library: Library; onChoose: (exerc
               </ul>
             </section>
           ))}
+          <div className="mt-4 text-center">{add}</div>
         </>
       )}
 

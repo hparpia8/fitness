@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 
 export async function pickExercise(page: Page, name: string) {
-  await page.getByRole('button', { name: /^Exercise/ }).click()
+  await page.getByRole('button', { name: /^(Exercise:|Choose exercise)/ }).click()
   const sheet = page.getByRole('dialog', { name: 'Exercise' })
   await sheet.getByRole('searchbox').fill(name)
   await sheet.getByRole('button', { name, exact: true }).click()
@@ -27,6 +27,12 @@ export async function addWorkout(page: Page, name: string, exercises: string[]) 
   await expect(sheet).toBeHidden()
 }
 
-export const openRecords = (page: Page) => page.getByRole('link', { name: 'Records', exact: true }).last().click()
-export const openPlan = (page: Page) => page.getByRole('link', { name: 'Plan', exact: true }).last().click()
-export const openLog = (page: Page) => page.getByRole('link', { name: 'Log', exact: true }).last().click()
+/** Waits for the tab to change, so whatever checks the page next doesn't catch it between two screens. */
+async function openTab(page: Page, name: string) {
+  const tab = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name })
+  await tab.click()
+  await expect(tab).toHaveAttribute('aria-current', 'page')
+}
+export const openRecords = (page: Page) => openTab(page, 'Records')
+export const openPlan = (page: Page) => openTab(page, 'Plan')
+export const openLog = (page: Page) => openTab(page, 'Log')

@@ -6,7 +6,7 @@ interface Props {
   onClose: () => void
   title: string
   /** The sheet's main button. In the header, so the keypad never covers it. */
-  action?: { label: string; onClick: () => void } | { label: string; form: string }
+  action?: { label: string; onClick: () => void }
   children: ReactNode
 }
 
@@ -124,7 +124,7 @@ export function Sheet({ open, onClose, title, action, children }: Props) {
           Close
         </button>
         {action && (
-          <button {...('form' in action ? { type: 'submit', form: action.form } : { type: 'button', onClick: action.onClick })} className={primaryButton}>
+          <button type="button" onClick={action.onClick} className={primaryButton}>
             {action.label}
           </button>
         )}

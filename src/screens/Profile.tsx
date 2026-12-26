@@ -5,22 +5,16 @@ import { syncConfigured } from '../sync/client'
 import { requestSync, useSyncState } from '../sync/sync'
 import { useAccount } from '../sync/useAccount'
 import { Avatar } from '../ui/Avatar'
-import { ChevronLeft } from '../ui/icons'
-import { TAB_NAMES, type Tab } from '../ui/route'
 import { PageTitle } from '../ui/PageTitle'
-import { backLink, card, rowButton, secondaryButton } from '../ui/styles'
+import { card, rowButton, secondaryButton } from '../ui/styles'
 import { SignedOut } from './SignedOut'
 
-/** The account, or the way to one. Opened from the header, and leads back to the tab it came from. */
-export function Profile({ back }: { back: Tab }) {
+/** The account, or the way to one. Opened from the title bar. */
+export function Profile() {
   const { account, loaded } = useAccount()
 
   return (
     <>
-      <a href={`#/${back}`} className={backLink}>
-        <ChevronLeft />
-        {TAB_NAMES[back]}
-      </a>
       {!syncConfigured ? (
         <>
           <PageTitle>Backup</PageTitle>

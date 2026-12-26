@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { deleteLift, updateLift } from '../data/db'
 import { parseDraft, type Draft, type DraftField, type Lift } from '../domain/lifts'
 import { requestSync } from '../sync/sync'
@@ -22,7 +22,6 @@ const toDraft = (lift: Lift): Draft => ({
 })
 
 export function EditSheet({ lift, exerciseName, open, onClose, onSaved, onDeleted }: Props) {
-  const formId = useId()
   const [draft, setDraft] = useState(() => toDraft(lift))
   const [wasOpen, setWasOpen] = useState(open)
   const [problem, setProblem] = useState<{ field: DraftField; message: string } | null>(null)
@@ -70,22 +69,15 @@ export function EditSheet({ lift, exerciseName, open, onClose, onSaved, onDelete
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title={exerciseName} action={{ label: 'Save', form: formId }}>
-      <form
-        id={formId}
-        noValidate
-        className="overflow-y-auto px-4 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
-        onSubmit={(event) => {
-          event.preventDefault()
-          void save()
-        }}
-      >
+    <Sheet open={open} onClose={onClose} title={exerciseName}>
+      <div className="overflow-y-auto px-4 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
         <LiftFields
           draft={draft}
           onChange={(next) => {
             setDraft(next)
             setProblem(null)
           }}
+          onSave={() => void save()}
           problem={problem}
           weightRef={weightRef}
           repsRef={repsRef}
@@ -100,7 +92,7 @@ export function EditSheet({ lift, exerciseName, open, onClose, onSaved, onDelete
         <p role="alert" className="font-medium text-danger not-empty:mt-3">
           {failure}
         </p>
-      </form>
+      </div>
     </Sheet>
   )
 }

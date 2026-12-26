@@ -3,10 +3,10 @@ import { restoreLift } from '../data/db'
 import type { Library } from '../data/library'
 import { bestLift, formatDay, formatLift, newestFirst, type Lift } from '../domain/lifts'
 import { requestSync } from '../sync/sync'
-import { ChevronLeft, ChevronRight } from '../ui/icons'
+import { ChevronRight } from '../ui/icons'
 import { LiftNumber } from '../ui/LiftNumber'
 import { FloatingNotice } from '../ui/Notice'
-import { backLink, bestTag, card, pageTitle } from '../ui/styles'
+import { bestTag, card, pageTitle } from '../ui/styles'
 import { useNotice } from '../ui/useNotice'
 import { EditSheet } from './EditSheet'
 
@@ -32,10 +32,6 @@ export function History({ library, exerciseId }: { library: Library; exerciseId:
 
   return (
     <>
-      <a href="#/records" className={backLink}>
-        <ChevronLeft />
-        Records
-      </a>
       <h1 tabIndex={-1} className={pageTitle}>
         {library.nameOf(exerciseId)}
       </h1>

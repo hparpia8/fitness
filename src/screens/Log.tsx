@@ -13,11 +13,9 @@ import {
   type DraftField,
 } from '../domain/lifts'
 import { requestSync } from '../sync/sync'
-import { Header } from '../ui/Header'
 import { ChevronRight } from '../ui/icons'
 import { LiftFields } from '../ui/LiftFields'
 import { Notice } from '../ui/Notice'
-import { primaryButton, rowButton } from '../ui/styles'
 import { useNotice } from '../ui/useNotice'
 import { ExercisePicker } from './ExercisePicker'
 
@@ -111,43 +109,39 @@ export function Log({ library, picked, setPicked }: Props) {
 
   return (
     <>
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          void save()
+      <LiftFields
+        draft={draft}
+        onChange={(next) => {
+          setDraft(next)
+          setProblem(null)
         }}
+        onSave={() => void save()}
+        problem={problem}
+        weightRef={weightRef}
+        repsRef={repsRef}
       >
-        <Header title="Log">
-          <button type="submit" className={primaryButton}>
-            Save
-          </button>
-        </Header>
-        <LiftFields
-          draft={draft}
-          onChange={(next) => {
-            setDraft(next)
-            setProblem(null)
-          }}
-          problem={problem}
-          weightRef={weightRef}
-          repsRef={repsRef}
+        <button
+          type="button"
+          onClick={() => setPickerOpen(true)}
+          className="-mx-3.5 flex min-h-11 w-[calc(100%+1.75rem)] items-center gap-3 px-3.5 pt-3 pb-1 text-left -outline-offset-3 transition-colors active:bg-pressed"
         >
-          <button type="button" onClick={() => setPickerOpen(true)} className={`flex items-center justify-between gap-3 ${rowButton}`}>
-            Exercise{' '}
-            <span className="flex min-w-0 items-center gap-1 text-right text-muted">
-              <span className="min-w-0 wrap-break-word">{exerciseId ? library.nameOf(exerciseId) : 'Choose'}</span>
-              <ChevronRight />
+          {exerciseId ? (
+            <span className="min-w-0 flex-1">
+              <span className="sr-only">Exercise: </span>
+              <span className="block text-[1.0625rem] leading-snug font-semibold wrap-break-word">{library.nameOf(exerciseId)}</span>{' '}
+              <span className="block text-[0.8125rem] text-muted tabular-nums">
+                {best ? `Best ${formatLift(best)}, ${formatDay(best.performed_on)}` : 'No lifts yet'}
+              </span>
             </span>
-          </button>
-        </LiftFields>
-      </form>
+          ) : (
+            <span className="flex-1 text-[1.0625rem] font-semibold">Choose exercise</span>
+          )}
+          <span className="text-muted">
+            <ChevronRight />
+          </span>
+        </button>
+      </LiftFields>
 
-      {exerciseId && (
-        <p className="px-3.5 pt-2 text-sm text-muted tabular-nums">
-          {best ? `Best ${formatLift(best)}, ${formatDay(best.performed_on)}` : 'No lifts yet'}
-        </p>
-      )}
       <p role="alert" className="font-medium text-danger not-empty:mt-3">
         {failure}
       </p>

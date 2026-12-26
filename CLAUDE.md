@@ -17,7 +17,8 @@ Three tabs, nothing else in the tab bar:
 3. **Records**: one row per exercise with its best lift and date. Tap for that exercise's history, edit and delete.
 
 - Best = heaviest weight; ties go to more reps. Bodyweight lifts allow 0 weight.
-- **Profile** is a page behind the header button, not a tab: account, backup status, export, Log out.
+- A title bar stays at the top of every screen: logo and name on the left, account on the right.
+- **Profile** is a page behind the title bar's account button, not a tab: account, backup status, export, Log out.
 - Never block or judge an entry. If it beats the best, say so quietly.
 - Unit is lb. Exercises are preloaded, searchable, recent first; custom ones can be added.
 - Not in v1: charts, ready-made programs, timers, streaks, social, 1RM estimates.

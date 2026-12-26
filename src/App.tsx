@@ -9,6 +9,7 @@ import { Records } from './screens/Records'
 import { LogIcon, PlanIcon, RecordsIcon } from './ui/icons'
 import { parseRoute, TAB_NAMES, useHash, type Tab } from './ui/route'
 import { primaryButton } from './ui/styles'
+import { TitleBar } from './ui/TitleBar'
 import { UpdatePrompt } from './ui/UpdatePrompt'
 
 const TITLES = { ...TAB_NAMES, history: 'Records', profile: 'Profile' }
@@ -24,7 +25,6 @@ export function App() {
   const tab = route.screen === 'profile' ? lastTab : route.screen === 'history' ? 'records' : route.screen
   if (tab !== lastTab) setLastTab(tab)
   const [picked, setPicked] = useState<string | null>(null)
-  const main = useRef<HTMLElement>(null)
   const firstRender = useRef(true)
   const scrollPositions = useRef(new Map<string, number>())
 
@@ -38,8 +38,8 @@ export function App() {
   useEffect(() => {
     const positions = scrollPositions.current
     if (!firstRender.current) {
-      // Log is still in the page when hidden, so look for the heading that shows. Profile adds its own a moment later.
-      const heading = [...(main.current?.querySelectorAll('h1') ?? [])].find((node) => node.checkVisibility())
+      // Profile adds its own a moment later.
+      const heading = document.querySelector('h1')
       if (heading) heading.focus({ preventScroll: true })
       else if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
       scrollTo(0, route.screen === 'records' ? (positions.get('records') ?? 0) : 0)
@@ -54,9 +54,9 @@ export function App() {
 
   return (
     <>
+      <TitleBar route={route} tab={tab} />
       <main
-        ref={main}
-        className="mx-auto max-w-[34rem] px-4 pt-[calc(env(safe-area-inset-top)+0.25rem)] pb-[calc(env(safe-area-inset-bottom)+6rem)]"
+        className="mx-auto max-w-[34rem] px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+6rem)]"
       >
         {library && (
           <>
@@ -66,7 +66,7 @@ export function App() {
             </div>
             {route.screen === 'plan' && <Plan library={library} onChoose={setPicked} />}
             {route.screen === 'records' && <Records library={library} />}
-            {route.screen === 'profile' && <Profile back={tab} />}
+            {route.screen === 'profile' && <Profile />}
             {route.screen === 'history' && (
               <History key={route.exerciseId} library={library} exerciseId={route.exerciseId} />
             )}
