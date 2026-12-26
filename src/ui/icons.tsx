@@ -4,8 +4,8 @@ function Icon({ children, size = '1.5rem' }: { children: ReactNode; size?: strin
   return (
     <svg
       viewBox="0 0 24 24"
-      width={size}
-      height={size}
+      // As CSS, because Safari ignores min() in the width and height attributes.
+      style={{ width: size, height: size }}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
