@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { addExercise, addLift, deleteLift } from '../data/db'
+import { addExercise, addLift, deleteRow } from '../data/db'
 import type { Library } from '../data/library'
 import {
   beats,
@@ -97,7 +97,7 @@ export function Log({ library, picked, setPicked }: Props) {
 
   async function undo(id: string, previous: Draft) {
     try {
-      await deleteLift(id)
+      await deleteRow('lifts', id)
       // Give the numbers back: undo usually means "fix that", not "forget it".
       setDraft((current) => (current.weight === '' && current.reps === '' ? previous : current))
       show({ title: 'Entry removed' })

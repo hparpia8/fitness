@@ -1,5 +1,5 @@
 ---
-name: PR
+name: Benchmate
 description: Log a lift, see your best.
 colors:
   ground: "#f1f1ef"
@@ -73,7 +73,7 @@ components:
     height: "2.125rem, taps over 2.75rem"
 ---
 
-# Design System: PR
+# Design System: Benchmate
 
 ## Overview
 **Creative North Star: "One card, one lift."** Log is a single card under a title bar and nothing else: no history, no big numbers, no poster. Controls are regular iPhone sizes, never enlarged. Hussein chose this over denser layouts, so when in doubt, leave it out. The character comes from one yellow.
@@ -106,9 +106,9 @@ Cards 14px, buttons and number boxes 10px, sheets 20px on the top corners. Rows 
 - **Form row:** 44px, name on the left, input on the right. A tap anywhere on it starts typing. Used by workouts and sign-up.
 - **Button:** looks 34px tall and as wide as its words, but takes taps over 44px. Sign-up's is the exception: it spans the fields above it.
 - **Records list:** A to Z, one row per exercise, numbers right-aligned.
-- **Plan:** one card per workout, headed by its name and Edit. Rows open Log. Add workout follows the last card.
+- **Plan:** the plans in a row at the top, the current one filled, then a plus and Edit plan. Under it, that plan's workouts: a card each, headed by its name and Edit. Rows open Log. Add workout follows the last card.
 - **Best tag:** small and yellow, on the best lift in an exercise's list and on the message after a new best.
-- **Sheet:** for choosing an exercise, and editing a lift or a workout. A workout's Save is in its header, clear of the keypad. Nearly full height, so the keypad never covers its fields. Drag the header, tap outside, tap Close or press Escape to dismiss.
+- **Sheet:** for choosing an exercise, and editing a lift, a workout or a plan. A workout's Save is in its header, clear of the keypad. Nearly full height, so the keypad never covers its fields. Drag the header, tap outside, tap Close or press Escape to dismiss.
 - **Tab bar:** a translucent capsule floating above the home indicator, as wide as its three tabs. The current tab has a filled icon and a soft neutral highlight, which slides across on a change.
 - **Notice:** what happened, then Undo. Leaves after 10 seconds.
 - **Profile:** a page opened from the title bar, not a tab. The email and backup status, then Sync now and Export, then Log out. Without an account the same page is the sign-up form.

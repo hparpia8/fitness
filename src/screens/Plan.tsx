@@ -1,68 +1,103 @@
 import { useState } from 'react'
-import { deleteWorkout, restoreWorkout, type Workout } from '../data/db'
-import type { Library } from '../data/library'
+import { deleteRow, restoreRow, showPlan, type Workout } from '../data/db'
+import type { Library, PlanWithWorkouts } from '../data/library'
 import { bestLift, formatLift } from '../domain/lifts'
 import { requestSync } from '../sync/sync'
-import { ChevronRight } from '../ui/icons'
+import { ChevronRight, PlusIcon } from '../ui/icons'
 import { FloatingNotice } from '../ui/Notice'
-import { card, primaryButton } from '../ui/styles'
+import { card, primaryButton, tabButton } from '../ui/styles'
 import { useNotice } from '../ui/useNotice'
+import { PlanSheet } from './PlanSheet'
 import { WorkoutSheet } from './WorkoutSheet'
 
-/** Workouts as lists of exercises. Tapping one opens it in Log. */
+/** What the open sheet edits. null makes a new one. */
+type Editing = { kind: 'plan'; plan: PlanWithWorkouts | null } | { kind: 'workout'; workout: Workout | null }
+
+const quietButton = 'press min-h-11 min-w-11 px-3.5 text-sm font-medium text-muted'
+
+/** One plan at a time: its workouts, each a list of exercises. Tapping an exercise opens it in Log. */
 export function Plan({ library, onChoose }: { library: Library; onChoose: (exerciseId: string) => void }) {
   /** `key` makes every opening start fresh. The sheet stays while it slides away. */
-  const [sheet, setSheet] = useState<{ workout: Workout | null; key: string } | null>(null)
+  const [sheet, setSheet] = useState<(Editing & { key: string }) | null>(null)
   const [open, setOpen] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
-  const { notice, show } = useNotice()
-  const { workouts } = library
+  const { notice, show: notify } = useNotice()
+  const { plans, plan } = library
 
-  function edit(workout: Workout | null) {
-    setSheet({ workout, key: crypto.randomUUID() })
+  function show(editing: Editing) {
+    setSheet({ ...editing, key: crypto.randomUUID() })
     setOpen(true)
   }
 
-  async function change(work: Promise<void>, done: () => void) {
+  async function change(work: Promise<void>, done?: () => void) {
     try {
       await work
       setFailure(null)
-      done()
+      done?.()
       void requestSync()
     } catch {
       setFailure('That didn’t work. Try again.')
     }
   }
 
-  const undo = (id: string) => void change(restoreWorkout(id), () => show({ title: 'Workout restored' }))
-  const remove = (id: string) => {
+  function remove({ kind, id }: { kind: 'plan' | 'workout'; id: string }) {
+    const table = `${kind}s` as const
+    const what = kind === 'plan' ? 'Plan' : 'Workout'
+    const undo = () => void change(restoreRow(table, id), () => notify({ title: `${what} restored` }))
     setOpen(false)
-    void change(deleteWorkout(id), () => show({ title: 'Workout deleted', onUndo: () => undo(id) }))
+    void change(deleteRow(table, id), () => notify({ title: `${what} deleted`, onUndo: undo }))
   }
 
   const add = (
-    <button type="button" onClick={() => edit(null)} className={primaryButton}>
+    <button type="button" onClick={() => show({ kind: 'workout', workout: null })} className={primaryButton}>
       Add workout
     </button>
   )
 
   return (
     <>
-      {workouts.length === 0 ? (
+      {plan && (
+        <div role="group" aria-label="Plans" className="-mt-1.5 mb-1.5 flex flex-wrap items-center gap-1">
+          {plans.map(({ id, name }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={id === plan.id}
+              onClick={() => void change(showPlan(id))}
+              className={tabButton}
+            >
+              {name}
+            </button>
+          ))}
+          <button
+            type="button"
+            aria-label="Add plan"
+            onClick={() => show({ kind: 'plan', plan: null })}
+            className="press flex size-11 items-center justify-center text-muted"
+          >
+            <PlusIcon />
+          </button>
+          <button type="button" onClick={() => show({ kind: 'plan', plan })} className={`ml-auto ${quietButton}`}>
+            Edit plan
+          </button>
+        </div>
+      )}
+
+      {!plan || plan.workouts.length === 0 ? (
         <div className="pt-24 text-center">
-          <p className="font-semibold">No workouts yet</p>
+          <p className="font-semibold">{plan ? `Nothing in ${plan.name} yet` : 'No plan yet'}</p>
           <p className="mx-auto mt-1 mb-3 max-w-64 text-sm text-balance text-muted">
-            Name one and pick its exercises. Tap an exercise at the gym to log it.
+            Add a workout for each day you train. Tap an exercise at the gym to log it.
           </p>
           {add}
         </div>
       ) : (
         <>
-          {workouts.map((workout) => (
+          {plan.workouts.map((workout) => (
             <section key={workout.id} className={`mb-3 ${card}`}>
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="min-w-0 pl-3.5 leading-tight font-semibold wrap-break-word">{workout.name}</h2>
-                <button type="button" aria-label={`Edit ${workout.name}`} onClick={() => edit(workout)} className="press min-h-11 min-w-11 px-3.5 text-sm font-medium text-muted">
+              <div className="flex flex-wrap items-center justify-end">
+                <h2 className="min-w-[min(6rem,100%)] flex-1 pl-3.5 leading-tight font-semibold wrap-break-word">{workout.name}</h2>
+                <button type="button" aria-label={`Edit ${workout.name}`} onClick={() => show({ kind: 'workout', workout })} className={quietButton}>
                   Edit
                 </button>
               </div>
@@ -99,15 +134,28 @@ export function Plan({ library, onChoose }: { library: Library; onChoose: (exerc
       </p>
       <FloatingNotice notice={notice} />
 
-      {sheet && (
+      {sheet?.kind === 'plan' && (
+        <PlanSheet
+          key={sheet.key}
+          plans={plans}
+          plan={sheet.plan}
+          open={open}
+          onClose={() => setOpen(false)}
+          onDelete={() => {
+            if (sheet.plan) remove({ kind: 'plan', id: sheet.plan.id })
+          }}
+        />
+      )}
+      {sheet?.kind === 'workout' && (
         <WorkoutSheet
           key={sheet.key}
           library={library}
+          plan={plan}
           workout={sheet.workout}
           open={open}
           onClose={() => setOpen(false)}
           onDelete={() => {
-            if (sheet.workout) remove(sheet.workout.id)
+            if (sheet.workout) remove({ kind: 'workout', id: sheet.workout.id })
           }}
         />
       )}

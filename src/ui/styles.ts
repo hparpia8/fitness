@@ -4,6 +4,8 @@ const compact = 'press compact px-[min(0.875rem,20px)] text-[min(0.9375rem,26px)
 /** Yellow, one per screen: the thing to press. */
 export const primaryButton = `${compact} [--fill:var(--accent)] text-on-accent`
 export const textButton = `${compact} [--fill:var(--pressed)] text-ink`
+/** One of a few to switch between. The current one is filled. */
+export const tabButton = `${compact} max-w-full wrap-break-word text-muted aria-pressed:text-ink aria-pressed:[--fill:var(--surface)]`
 /** Ends a form of its own, such as sign-up, so it spans the fields above it. */
 export const submitButton = 'press min-h-11 w-full rounded-card bg-accent px-4 font-semibold text-on-accent'
 export const secondaryButton = 'press min-h-11 w-full rounded-card bg-surface px-4'

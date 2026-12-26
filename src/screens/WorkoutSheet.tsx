@@ -1,15 +1,15 @@
 import { useRef, useState } from 'react'
 import { addExercise, addWorkout, updateWorkout, type Workout } from '../data/db'
-import type { Library } from '../data/library'
-import { cleanName, MAX_NAME_LENGTH } from '../domain/exercises'
+import type { Library, PlanWithWorkouts } from '../data/library'
+import { cleanName } from '../domain/exercises'
 import { requestSync } from '../sync/sync'
 import { ExerciseBrowser } from '../ui/ExerciseBrowser'
-import { FormRow } from '../ui/FormRow'
-import { Sheet } from '../ui/Sheet'
-import { card } from '../ui/styles'
+import { NameSheet } from '../ui/NameSheet'
 
 interface Props {
   library: Library
+  /** Where a new one goes. null when there is no plan yet. */
+  plan: PlanWithWorkouts | null
   /** null makes a new one. */
   workout: Workout | null
   open: boolean
@@ -18,8 +18,8 @@ interface Props {
 }
 
 /** A workout's name and which exercises are in it, in the order they were tapped. */
-export function WorkoutSheet({ library, workout, open, onClose, onDelete }: Props) {
-  const [name, setName] = useState(workout?.name ?? '')
+export function WorkoutSheet({ library, plan, workout, open, onClose, onDelete }: Props) {
+  const [name, setName] = useState(workout?.name ?? `Day ${(plan?.workouts.length ?? 0) + 1}`)
   const [chosen, setChosen] = useState(workout?.exercise_ids ?? [])
   const [problem, setProblem] = useState<string | null>(null)
   const nameRef = useRef<HTMLInputElement>(null)
@@ -28,6 +28,11 @@ export function WorkoutSheet({ library, workout, open, onClose, onDelete }: Prop
   function toggle(id: string) {
     setProblem(null)
     setChosen((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]))
+  }
+
+  function rename(value: string) {
+    setName(value)
+    setProblem(null)
   }
 
   async function save() {
@@ -44,7 +49,7 @@ export function WorkoutSheet({ library, workout, open, onClose, onDelete }: Prop
     if (saving.current) return
     saving.current = true
     try {
-      await (workout ? updateWorkout(workout.id, values) : addWorkout(values))
+      await (workout ? updateWorkout(workout.id, values) : addWorkout(plan?.id ?? null, values))
       onClose()
       void requestSync()
     } catch {
@@ -55,38 +60,16 @@ export function WorkoutSheet({ library, workout, open, onClose, onDelete }: Prop
   }
 
   return (
-    <Sheet
+    <NameSheet
+      title={workout ? 'Edit workout' : 'New workout'}
       open={open}
       onClose={onClose}
-      title={workout ? 'Edit workout' : 'New workout'}
-      action={{ label: 'Save', onClick: () => void save() }}
+      onSave={() => void save()}
+      name={name}
+      onRename={rename}
+      nameRef={nameRef}
+      problem={problem}
     >
-      <div className="px-4 pt-1.5 pb-3">
-        <div className={card}>
-          <FormRow
-            label="Name"
-            ref={nameRef}
-            type="text"
-            name="workout"
-            placeholder="Push day"
-            autoComplete="off"
-            autoCapitalize="words"
-            enterKeyHint="done"
-            maxLength={MAX_NAME_LENGTH}
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value)
-              setProblem(null)
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') event.currentTarget.blur()
-            }}
-          />
-        </div>
-        <p role="alert" className="px-3.5 text-sm font-medium text-danger not-empty:mt-2">
-          {problem}
-        </p>
-      </div>
       <ExerciseBrowser
         library={library}
         // What it started with, not what is ticked now, so rows don't move under a finger.
@@ -105,6 +88,6 @@ export function WorkoutSheet({ library, workout, open, onClose, onDelete }: Prop
           </button>
         </div>
       )}
-    </Sheet>
+    </NameSheet>
   )
 }

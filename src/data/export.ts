@@ -3,10 +3,10 @@ import { db } from './db'
 import { loadLibrary } from './library'
 
 export async function buildExport(store = db) {
-  const { liftsByExercise, workouts, nameOf } = await loadLibrary(store)
+  const { liftsByExercise, plans, nameOf } = await loadLibrary(store)
   const lifts = [...liftsByExercise.values()].flat().sort(newestFirst)
   return {
-    app: 'PR',
+    app: 'Benchmate',
     version: 1,
     exported_at: new Date().toISOString(),
     unit: 'lb',
@@ -19,13 +19,21 @@ export async function buildExport(store = db) {
       performed_on,
       created_at,
     })),
-    workouts: workouts.map(({ id, name, exercise_ids }) => ({ id, name, exercises: exercise_ids.map(nameOf) })),
+    plans: plans.map(({ id, name, workouts }) => ({
+      id,
+      name,
+      workouts: workouts.map((workout) => ({
+        id: workout.id,
+        name: workout.name,
+        exercises: workout.exercise_ids.map(nameOf),
+      })),
+    })),
   }
 }
 
 /** Uses the share sheet where there is one: an installed iOS app has nowhere to show a download. */
 export async function exportJson(): Promise<void> {
-  const file = new File([JSON.stringify(await buildExport(), null, 2)], `pr-${localDay()}.json`, {
+  const file = new File([JSON.stringify(await buildExport(), null, 2)], `benchmate-${localDay()}.json`, {
     type: 'application/json',
   })
   const touch = matchMedia('(pointer: coarse)').matches

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { deleteLift, updateLift } from '../data/db'
+import { deleteRow, updateLift } from '../data/db'
 import { parseDraft, type Draft, type DraftField, type Lift } from '../domain/lifts'
 import { requestSync } from '../sync/sync'
 import { LiftFields } from '../ui/LiftFields'
@@ -59,7 +59,7 @@ export function EditSheet({ lift, exerciseName, open, onClose, onSaved, onDelete
 
   async function remove() {
     try {
-      await deleteLift(lift.id)
+      await deleteRow('lifts', lift.id)
       onClose()
       onDeleted()
       void requestSync()

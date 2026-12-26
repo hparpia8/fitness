@@ -39,7 +39,7 @@ export function TitleBar({ route, tab }: { route: Route; tab: Tab }) {
             <img src="/icon.svg" alt="" className="size-[min(1.75rem,40px)]" />
             {screen === 'log' ? (
               <span>
-                PR<span className="sr-only">, log a lift</span>
+                Benchmate<span className="sr-only">, log a lift</span>
               </span>
             ) : (
               TAB_NAMES[screen]

@@ -121,7 +121,7 @@ test('keeps a half-typed lift while Records is open', async ({ page }) => {
 
 test('plans a workout, logs from it, then edits and deletes it', async ({ page }) => {
   await openPlan(page)
-  await expect(page.getByText('No workouts yet')).toBeVisible()
+  await expect(page.getByText('No plan yet')).toBeVisible()
   await addWorkout(page, 'Push day', ['Overhead Press', 'Bench Press'])
   // In the order they were picked, not A to Z.
   await expect(page.getByRole('listitem')).toHaveText([/^Overhead Press/, /^Bench Press/])
@@ -151,9 +151,46 @@ test('plans a workout, logs from it, then edits and deletes it', async ({ page }
 
   await page.getByRole('button', { name: 'Edit Leg day' }).click()
   await sheet.getByRole('button', { name: 'Delete workout' }).click()
-  await expect(page.getByText('No workouts yet')).toBeVisible()
+  await expect(page.getByText('Nothing in Plan A yet')).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByRole('heading', { name: 'Leg day' })).toBeVisible()
+})
+
+test('keeps several plans, each with its own workouts', async ({ page }) => {
+  await openPlan(page)
+  await expect(page.getByText('No plan yet')).toBeVisible()
+  await addWorkout(page, null, ['Back Squat', 'Push-Up'])
+  await addWorkout(page, null, ['Chin-Up', 'Deadlift'])
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Day 1', 'Day 2'])
+
+  const planA = page.getByRole('button', { name: 'Plan A', exact: true })
+  const planB = page.getByRole('button', { name: 'Plan B', exact: true })
+  const sheet = page.getByRole('dialog', { name: /^(New|Edit) plan$/ })
+  await page.getByRole('button', { name: 'Add plan' }).click()
+  await expect(sheet.getByRole('textbox', { name: 'Name' })).toHaveValue('Plan B')
+  await sheet.getByRole('button', { name: 'Save' }).click()
+  await expect(planB).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('Nothing in Plan B yet')).toBeVisible()
+  await addWorkout(page, 'Pull', ['Barbell Row'])
+  await page.reload()
+  await expect(planB).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Pull'])
+
+  await planA.click()
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Day 1', 'Day 2'])
+  await planB.click()
+  await page.getByRole('button', { name: 'Edit plan' }).click()
+  await sheet.getByRole('textbox', { name: 'Name' }).fill('')
+  await sheet.getByRole('button', { name: 'Save' }).click()
+  await expect(sheet.getByRole('alert')).toHaveText('Give the plan a name.')
+  await sheet.getByRole('textbox', { name: 'Name' }).fill('Winter')
+  await sheet.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('button', { name: 'Edit plan' }).click()
+  await sheet.getByRole('button', { name: 'Delete plan' }).click()
+  await expect(planA).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByRole('button', { name: 'Winter', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Pull'])
 })
 
 test('going back with a sheet open closes it instead of blocking the app', async ({ page }) => {
@@ -269,5 +306,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await check('Plan')
     await page.getByRole('button', { name: 'Edit Push day' }).click()
     await check('Edit workout')
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Add plan' }).click()
+    await check('New plan')
   })
 }

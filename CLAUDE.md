@@ -1,6 +1,6 @@
-# PR app
+# Benchmate
 
-Web app for logging gym PRs, on an iPhone, between sets, one hand. Anyone can create an account; the app also works fully without one. Working name "PR"; final name is open.
+Web app for logging gym PRs, on an iPhone, between sets, one hand. Anyone can create an account; the app also works fully without one.
 
 ## Rules of work
 - v1 ships as **one PR with the finished product** (Hussein's call, replacing one PR per step).
@@ -13,7 +13,7 @@ Web app for logging gym PRs, on an iPhone, between sets, one hand. Anyone can cr
 ## Product
 Three tabs, nothing else in the tab bar:
 1. **Log** (opens first): exercise, weight, reps, Save. Date is today unless changed. After Save: short confirmation with Undo, form ready for the next one.
-2. **Plan**: named workouts, each a list of exercises. Tap one to open it in Log. No sets, schedule or targets (Hussein's call: keep it simple).
+2. **Plan**: plans (Plan A, Plan B), each holding workouts (Day 1, Day 2), each a list of exercises. One plan shows at a time. Tap an exercise to open it in Log. No sets, schedule or targets (Hussein's call: keep it simple).
 3. **Records**: one row per exercise with its best lift and date. Tap for that exercise's history, edit and delete.
 
 - Best = heaviest weight; ties go to more reps. Bodyweight lifts allow 0 weight.
@@ -52,4 +52,4 @@ Typecheck, lint, unit and Playwright tests pass; checked at 390px in light and d
 - [ ] Before step 3: Vercel project linked to the repo
 - [ ] Before step 6: Supabase project (Free allows 2 active and pauses after a week idle); `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in Vercel
 - [ ] Optional, for emailed codes and password reset: an email provider connected to Supabase (custom SMTP). Until then **Confirm email** is off and new accounts sign in at once
-- [ ] Before step 7: subdomain, suggested `pr.hparpia.com`
+- [ ] Before step 7: subdomain, suggested `benchmate.hparpia.com`

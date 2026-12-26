@@ -31,7 +31,7 @@ export function App() {
   const exerciseId = route.screen === 'history' ? route.exerciseId : ''
   const title = exerciseId && library ? library.nameOf(exerciseId) : TITLES[route.screen]
   useEffect(() => {
-    document.title = `${title} · PR`
+    document.title = `${title} · Benchmate`
   }, [title])
 
   // Every route change starts at the top, except going back to the records list. Focus follows the heading.

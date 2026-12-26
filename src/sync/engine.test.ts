@@ -1,12 +1,14 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { addExercise, addLift, adoptAccount, AppDb, deleteLift, updateLift, type SyncedTable } from '../data/db'
+import { Dexie } from 'dexie'
+import { addExercise, addLift, addPlan, addWorkout, adoptAccount, AppDb, deleteRow, updateLift, type SyncedTable } from '../data/db'
 import { buildExport } from '../data/export'
+import { loadLibrary } from '../data/library'
 import { syncOnce, type Cursor, type Remote, type RemoteRow } from './engine'
 
 /** A server that stamps rows like the real trigger does and hands them out in small pages. */
 class FakeServer implements Remote {
-  rows = { exercises: new Map<string, RemoteRow>(), lifts: new Map<string, RemoteRow>(), workouts: new Map<string, RemoteRow>() }
+  rows = { exercises: new Map<string, RemoteRow>(), lifts: new Map<string, RemoteRow>(), plans: new Map<string, RemoteRow>(), workouts: new Map<string, RemoteRow>() }
   clock = Date.parse('2026-01-01T00:00:00Z')
   pushes: SyncedTable[] = []
   down = false
@@ -97,7 +99,7 @@ describe('sync', () => {
     const lift = await addLift(bench, a)
     await syncOnce(a, server)
     await syncOnce(b, server)
-    await deleteLift(lift.id, a)
+    await deleteRow('lifts', lift.id, a)
     await syncOnce(a, server)
     await syncOnce(b, server)
     expect((await b.lifts.get(lift.id))?.deleted_at).toBeTruthy()
@@ -114,5 +116,35 @@ describe('sync', () => {
     await adoptAccount({ user_id: 'two', email: 'two@example.com' }, a)
     expect(await a.outbox.toArray()).toMatchObject([{ row_id: lift.id }])
     expect(await a.getMeta('cursor:lifts')).toBeUndefined()
+  })
+
+  it('copies plans before their workouts, and a deleted plan takes its workouts with it', async () => {
+    await addWorkout(null, { name: 'Day 1', exercise_ids: ['bench-press'] }, a)
+    const planB = await addPlan('Plan B', a)
+    await addWorkout(planB.id, { name: 'Pull', exercise_ids: ['chin-up'] }, a)
+    await syncOnce(a, server)
+    await syncOnce(b, server)
+    expect(server.pushes).toEqual(['plans', 'workouts'])
+    const names = async () => (await loadLibrary(b)).plans.map(({ name, workouts }) => [name, ...workouts.map((w) => w.name)])
+    expect(await names()).toEqual([['Plan A', 'Day 1'], ['Plan B', 'Pull']])
+    await deleteRow('plans', planB.id, a)
+    await syncOnce(a, server)
+    await syncOnce(b, server)
+    expect(await names()).toEqual([['Plan A', 'Day 1']])
+  })
+
+  it('puts workouts made before plans existed into Plan A, and uploads them', async () => {
+    const name = `test-${count++}`
+    const old = new Dexie(name)
+    old.version(1).stores({ exercises: 'id', lifts: 'id', outbox: 'key, table', meta: 'key' })
+    old.version(2).stores({ workouts: 'id' })
+    const id = crypto.randomUUID()
+    await old.table('workouts').add({ id, name: 'Push day', exercise_ids: ['dip'], created_at: '2026-01-01', deleted_at: null })
+    old.close()
+    const upgraded = new AppDb(name)
+    const { plan } = await loadLibrary(upgraded)
+    expect(plan).toMatchObject({ name: 'Plan A', workouts: [{ id, name: 'Push day' }] })
+    await syncOnce(upgraded, server)
+    expect(server.rows.workouts.get(id)?.plan_id).toBe(plan?.id)
   })
 })

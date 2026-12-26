@@ -149,12 +149,14 @@ test('one user cannot read, change or plant another’s rows', async () => {
   const [asAlice, asBob] = await Promise.all([apiAs(alice.email), apiAs(bob.email)])
   const lift = { id: crypto.randomUUID(), exercise_id: 'dip', weight: 0, reps: 10, performed_on: '2026-01-01' }
   const exercise = { id: crypto.randomUUID(), name: 'Secret Squat' }
-  const workout = { id: crypto.randomUUID(), name: 'Secret day', exercise_ids: ['dip'] }
+  const plan = { id: crypto.randomUUID(), name: 'Secret plan' }
+  const workout = { id: crypto.randomUUID(), plan_id: plan.id, name: 'Secret day', exercise_ids: ['dip'] }
   expect((await asAlice.from('lifts').insert(lift)).error).toBeNull()
   expect((await asAlice.from('exercises').insert(exercise)).error).toBeNull()
+  expect((await asAlice.from('plans').insert(plan)).error).toBeNull()
   expect((await asAlice.from('workouts').insert(workout)).error).toBeNull()
 
-  for (const table of ['lifts', 'exercises', 'workouts']) {
+  for (const table of ['lifts', 'exercises', 'plans', 'workouts']) {
     expect((await asAlice.from(table).select('id')).data).toHaveLength(1)
     expect((await asBob.from(table).select('id')).data).toEqual([])
     const change = await asBob.from(table).update({ deleted_at: '2026-01-01' }).eq('user_id', alice.id).select()

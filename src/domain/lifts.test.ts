@@ -82,9 +82,9 @@ describe('formatting', () => {
 })
 
 describe('exercises', () => {
-  it('has 31 presets with unique ids', () => {
-    expect(PRESETS).toHaveLength(31)
-    expect(new Set(PRESETS.map((exercise) => exercise.id)).size).toBe(31)
+  it('has 37 presets with unique ids', () => {
+    expect(PRESETS).toHaveLength(37)
+    expect(new Set(PRESETS.map((exercise) => exercise.id)).size).toBe(37)
   })
   it('searches by words in any order, ignoring case and hyphens', () => {
     expect(searchExercises(PRESETS, 'press INCLINE').map((e) => e.name)).toEqual([

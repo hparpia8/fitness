@@ -32,8 +32,8 @@ export default defineConfig({
       includeAssets: ['apple-touch-icon.png', 'icon.svg'],
       manifest: {
         id: '/',
-        name: 'PR',
-        short_name: 'PR',
+        name: 'Benchmate',
+        short_name: 'Benchmate',
         description: 'Log a lift, see your best.',
         start_url: '/',
         scope: '/',

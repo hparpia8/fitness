@@ -5,18 +5,20 @@ export interface Exercise {
 
 const NAMES = [
   // Chest
-  'Bench Press', 'Incline Bench Press', 'Dumbbell Bench Press', 'Incline Dumbbell Press', 'Dip',
+  'Bench Press', 'Incline Bench Press', 'Dumbbell Bench Press', 'Incline Dumbbell Press', 'Dip', 'Push-Up',
   // Back
-  'Deadlift', 'Barbell Row', 'Dumbbell Row', 'T-Bar Row', 'Seated Cable Row', 'Lat Pulldown', 'Pull-Up',
+  'Deadlift', 'Barbell Row', 'Dumbbell Row', 'T-Bar Row', 'Seated Cable Row', 'Lat Pulldown', 'Pull-Up', 'Chin-Up',
   // Shoulders
-  'Overhead Press', 'Dumbbell Shoulder Press', 'Lateral Raise',
+  'Overhead Press', 'Dumbbell Shoulder Press', 'One-Arm Overhead Press', 'Lateral Raise', 'TYI Raise',
   // Legs
-  'Back Squat', 'Front Squat', 'Hack Squat', 'Leg Press', 'Romanian Deadlift', 'Bulgarian Split Squat',
+  'Back Squat', 'Front Squat', 'Hack Squat', 'Leg Press', 'Romanian Deadlift', 'Split Squat', 'Bulgarian Split Squat',
   'Hip Thrust', 'Leg Extension', 'Leg Curl', 'Calf Raise',
   // Arms
   'Barbell Curl', 'Dumbbell Curl', 'Hammer Curl', 'Triceps Pushdown', 'Skull Crusher',
   // Core
   'Cable Crunch',
+  // Whole body
+  'Farmer Carry',
 ]
 
 /** Ids are the slugged names and are stored with every lift, so a preset must never be renamed in place. */

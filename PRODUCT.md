@@ -20,16 +20,15 @@ Installed to the Home Screen. Short, interrupted visits. Gyms are bright, dim or
 
 ## Capabilities and Constraints
 - Three tabs: Log, Plan and Records.
-- A plan is named workouts, each a list of exercises. No sets, schedule or targets.
+- Plans (Plan A, Plan B) hold workouts (Day 1, Day 2), each a list of exercises. No sets, schedule or targets.
 - Best is the heaviest weight; ties go to more reps. 0 lb is a bodyweight lift.
 - Never blocks or judges an entry. Pounds only.
-- 31 preloaded exercises, plus custom ones.
+- 37 preloaded exercises, plus custom ones.
 - Backup is optional and in the background. Anyone can create an account with an email and password, confirmed by an emailed code when an email provider is connected.
 - Not in v1: charts, ready-made programs, timers, streaks, social, 1RM estimates.
-- Undecided: the final name. "PR" is a working name.
 
 ## Brand Commitments
-None beyond the working name. No Apple logos, images or bundled fonts.
+The name is Benchmate. No Apple logos, images or bundled fonts.
 
 ## Evidence on Hand
 None. Lifts in screenshots and tests are made up.

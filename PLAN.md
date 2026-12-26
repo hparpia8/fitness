@@ -11,11 +11,13 @@ All steps ship in one PR.
 - [x] **7. Launch.** impeccable `audit` then `polish`, security headers in `vercel.json`, JSON export, custom domain steps, checklist for a real iPhone. _See `docs/launch.md`._
 - [x] **8. Accounts.** Anyone can create an account: emailed code, password reset by code. _Codes and reset need an email provider in Supabase; without one, accounts work with **Confirm email** off._
 - [x] **9. Profile and Plan.** A profile page with Log out. A Plan tab: named workouts, each a list of exercises that open in Log. Synced like lifts.
+- [x] **10. Benchmate.** The final name. Several plans, each holding its own workouts.
 
 ## Preloaded exercises
-- **Chest:** Bench Press, Incline Bench Press, Dumbbell Bench Press, Incline Dumbbell Press, Dip
-- **Back:** Deadlift, Barbell Row, Dumbbell Row, T-Bar Row, Seated Cable Row, Lat Pulldown, Pull-Up
-- **Shoulders:** Overhead Press, Dumbbell Shoulder Press, Lateral Raise
-- **Legs:** Back Squat, Front Squat, Hack Squat, Leg Press, Romanian Deadlift, Bulgarian Split Squat, Hip Thrust, Leg Extension, Leg Curl, Calf Raise
+- **Chest:** Bench Press, Incline Bench Press, Dumbbell Bench Press, Incline Dumbbell Press, Dip, Push-Up
+- **Back:** Deadlift, Barbell Row, Dumbbell Row, T-Bar Row, Seated Cable Row, Lat Pulldown, Pull-Up, Chin-Up
+- **Shoulders:** Overhead Press, Dumbbell Shoulder Press, One-Arm Overhead Press, Lateral Raise, TYI Raise
+- **Legs:** Back Squat, Front Squat, Hack Squat, Leg Press, Romanian Deadlift, Split Squat, Bulgarian Split Squat, Hip Thrust, Leg Extension, Leg Curl, Calf Raise
 - **Arms:** Barbell Curl, Dumbbell Curl, Hammer Curl, Triceps Pushdown, Skull Crusher
 - **Core:** Cable Crunch
+- **Whole body:** Farmer Carry

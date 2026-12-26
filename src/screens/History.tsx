@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { restoreLift } from '../data/db'
+import { restoreRow } from '../data/db'
 import type { Library } from '../data/library'
 import { bestLift, formatDay, formatLift, newestFirst, type Lift } from '../domain/lifts'
 import { requestSync } from '../sync/sync'
@@ -21,7 +21,7 @@ export function History({ library, exerciseId }: { library: Library; exerciseId:
 
   async function undoDelete(id: string) {
     try {
-      await restoreLift(id)
+      await restoreRow('lifts', id)
       setFailure(null)
       show({ title: 'Entry restored' })
       void requestSync()
