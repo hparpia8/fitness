@@ -6,19 +6,20 @@ import { requestSync, useSyncState } from '../sync/sync'
 import { useAccount } from '../sync/useAccount'
 import { Avatar } from '../ui/Avatar'
 import { ChevronLeft } from '../ui/icons'
+import { TAB_NAMES, type Tab } from '../ui/route'
 import { PageTitle } from '../ui/PageTitle'
 import { backLink, card, rowButton, secondaryButton } from '../ui/styles'
 import { SignedOut } from './SignedOut'
 
 /** The account, or the way to one. Opened from the header, and leads back to the tab it came from. */
-export function Profile({ back }: { back: 'log' | 'records' }) {
+export function Profile({ back }: { back: Tab }) {
   const { account, loaded } = useAccount()
 
   return (
     <>
       <a href={`#/${back}`} className={backLink}>
         <ChevronLeft />
-        {back === 'log' ? 'Log' : 'Records'}
+        {TAB_NAMES[back]}
       </a>
       {!syncConfigured ? (
         <>
@@ -104,8 +105,8 @@ function ExportRow() {
           exportJson().catch(() => setFailed(true))
         }}
       >
-        <span className="block">Export lifts</span>
-        <span className="block text-sm font-normal text-muted">Every lift as a JSON file</span>
+        <span className="block">Export</span>
+        <span className="block text-sm font-normal text-muted">Your lifts and plan as a JSON file</span>
       </button>
       <p role="alert" className="px-4 font-medium text-danger not-empty:pb-3">
         {failed && 'The export didn’t work. Try again.'}

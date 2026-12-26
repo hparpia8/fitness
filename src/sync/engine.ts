@@ -1,4 +1,4 @@
-import type { AppDb, SyncedTable } from '../data/db'
+import { SYNCED_TABLES, type AppDb, type SyncedTable } from '../data/db'
 
 export interface Cursor {
   updated_at: string
@@ -13,16 +13,14 @@ export interface Remote {
   pull(table: SyncedTable, after: Cursor | null): Promise<RemoteRow[]>
 }
 
-// Exercises go first so another device never sees a lift before its exercise's name.
-const TABLES: SyncedTable[] = ['exercises', 'lifts']
 const PUSH_BATCH = 500
 /** Re-read a little history each time, in case a slower write committed behind the cursor. */
 const OVERLAP_MS = 60_000
 const FIRST_ID = '00000000-0000-0000-0000-000000000000'
 
 export async function syncOnce(db: AppDb, remote: Remote): Promise<void> {
-  for (const table of TABLES) await pushTable(db, remote, table)
-  for (const table of TABLES) await pullTable(db, remote, table)
+  for (const table of SYNCED_TABLES) await pushTable(db, remote, table)
+  for (const table of SYNCED_TABLES) await pullTable(db, remote, table)
 }
 
 async function pushTable(db: AppDb, remote: Remote, table: SyncedTable) {

@@ -1,6 +1,6 @@
 # PR
 
-Log a gym PR between sets, one-handed. Two tabs: **Log** and **Records**. Works in airplane mode; syncs in the background if you create an account.
+Log a gym PR between sets, one-handed. Three tabs: **Log**, **Plan** and **Records**. Works in airplane mode; syncs in the background if you create an account.
 
 | Log | Records | Log, dark | Records, dark |
 |---|---|---|---|

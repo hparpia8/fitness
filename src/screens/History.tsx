@@ -5,7 +5,7 @@ import { bestLift, formatDay, formatLift, newestFirst, type Lift } from '../doma
 import { requestSync } from '../sync/sync'
 import { ChevronLeft, ChevronRight } from '../ui/icons'
 import { emsWide, LiftNumber } from '../ui/LiftNumber'
-import { Notice } from '../ui/Notice'
+import { FloatingNotice } from '../ui/Notice'
 import { backLink } from '../ui/styles'
 import { useNotice } from '../ui/useNotice'
 import { EditSheet } from './EditSheet'
@@ -87,10 +87,7 @@ export function History({ library, exerciseId }: { library: Library; exerciseId:
       <p role="alert" className="font-medium text-danger not-empty:mt-3">
         {failure}
       </p>
-      {/* Kept above the tab bar so Undo is in reach however long the list is. */}
-      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] mt-3 rounded-card shadow-lg empty:hidden">
-        <Notice notice={notice} />
-      </div>
+      <FloatingNotice notice={notice} />
 
       {editing && (
         <EditSheet

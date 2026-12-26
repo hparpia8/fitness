@@ -8,7 +8,7 @@
 Dashboard links below open your project; `_` is filled in when you pick it.
 
 1. Create a project at supabase.com.
-2. In **SQL Editor**, run `supabase/migrations/20261225000000_lifts.sql`.
+2. In **SQL Editor**, run each file in `supabase/migrations`, oldest first: `20261225000000_lifts.sql`, then `20261226000000_workouts.sql`.
 3. In [**Authentication > Sign In / Providers**](https://supabase.com/dashboard/project/_/auth/providers), keep new sign-ups on. Open **Email**, turn **Confirm email** off, set the minimum password length to 8, and save.
 4. Link it to Vercel. Copy the project URL and publishable key from **Connect** in Supabase. In Vercel, **Settings > Environment Variables**, add them for Production and Preview:
    - `VITE_SUPABASE_URL`
@@ -56,4 +56,4 @@ Install first: open the address in Safari, **Share > Add to Home Screen**. Safar
 - [ ] VoiceOver reads the confirmation and Undo after a save
 - [ ] Create an account, and see "Backed up"
 - [ ] If emailed codes are on: switch to Mail for the code and back, and the app still waits for it
-- [ ] Export lifts opens the share sheet
+- [ ] Export in Profile opens the share sheet

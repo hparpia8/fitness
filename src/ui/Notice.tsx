@@ -9,6 +9,15 @@ export interface NoticeContent {
   onUndo?: () => void
 }
 
+/** Kept above the tab bar, so Undo is in reach however long the page is. */
+export function FloatingNotice({ notice }: { notice: NoticeContent | null }) {
+  return (
+    <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] mt-3 rounded-card has-[p]:shadow-lg">
+      <Notice notice={notice} />
+    </div>
+  )
+}
+
 /** The live region stays mounted so screen readers hear each change. */
 export function Notice({ notice }: { notice: NoticeContent | null }) {
   return (

@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { checkAccessibility } from '../accessibility'
-import { logLift, openLog, openRecords } from '../helpers'
+import { addWorkout, logLift, openLog, openPlan, openRecords } from '../helpers'
 
 const URL = 'http://127.0.0.1:54321'
 const KEY = 'sb_publishable_local'
@@ -53,6 +53,8 @@ test('lifts logged before sign-in and while offline reach a second device', asyn
   await logLift(first, '225', '5', 'Bench Press')
   await signIn(first, user.email)
   await expect(first.getByText(/^Backed up at/)).toBeVisible()
+  await openPlan(first)
+  await addWorkout(first, 'Push day', ['Bench Press', 'Dip'])
   await openLog(first)
 
   await context.setOffline(true)
@@ -73,6 +75,11 @@ test('lifts logged before sign-in and while offline reach a second device', asyn
   await openRecords(second)
   await expect(second.getByRole('link', { name: /Bench Press Today 225 lb × 5/ })).toBeVisible()
   await expect(second.getByRole('link', { name: /Zercher Squat Today 155 lb × 5/ })).toBeVisible()
+
+  await openPlan(second)
+  await expect(second.getByRole('heading', { name: 'Push day' })).toBeVisible()
+  await expect(second.getByRole('listitem')).toHaveText([/^Bench Press/, /^Dip/])
+  await openRecords(second)
 
   // And back again: a delete on the second device reaches the first.
   await second.getByRole('link', { name: /Bench Press/ }).click()
@@ -142,10 +149,12 @@ test('one user cannot read, change or plant another’s rows', async () => {
   const [asAlice, asBob] = await Promise.all([apiAs(alice.email), apiAs(bob.email)])
   const lift = { id: crypto.randomUUID(), exercise_id: 'dip', weight: 0, reps: 10, performed_on: '2026-01-01' }
   const exercise = { id: crypto.randomUUID(), name: 'Secret Squat' }
+  const workout = { id: crypto.randomUUID(), name: 'Secret day', exercise_ids: ['dip'] }
   expect((await asAlice.from('lifts').insert(lift)).error).toBeNull()
   expect((await asAlice.from('exercises').insert(exercise)).error).toBeNull()
+  expect((await asAlice.from('workouts').insert(workout)).error).toBeNull()
 
-  for (const table of ['lifts', 'exercises']) {
+  for (const table of ['lifts', 'exercises', 'workouts']) {
     expect((await asAlice.from(table).select('id')).data).toHaveLength(1)
     expect((await asBob.from(table).select('id')).data).toEqual([])
     const change = await asBob.from(table).update({ deleted_at: '2026-01-01' }).eq('user_id', alice.id).select()

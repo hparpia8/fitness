@@ -26,6 +26,12 @@ export const LogIcon = ({ filled }: { filled: boolean }) => (
     <path d="M12 7.5v9M7.5 12h9" stroke={filled ? 'var(--surface)' : 'currentColor'} />
   </Icon>
 )
+export const PlanIcon = ({ filled }: { filled: boolean }) => (
+  <Icon size="min(1.5rem, 36px)">
+    <rect x="4.5" y="3" width="15" height="18" rx="3.5" fill={filled ? 'currentColor' : 'none'} />
+    <path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4" stroke={filled ? 'var(--surface)' : 'currentColor'} />
+  </Icon>
+)
 export const RecordsIcon = ({ filled }: { filled: boolean }) => (
   <Icon size="min(1.5rem, 36px)">
     <path d="M7 3.5h10v6.5a5 5 0 0 1-10 0Z" fill={filled ? 'currentColor' : 'none'} />

@@ -17,5 +17,16 @@ export async function logLift(page: Page, weight: string, reps: string, exercise
   await expect(page.getByRole('textbox', { name: 'Weight (lb)' })).toHaveValue('')
 }
 
+/** Makes a workout from the Plan tab. */
+export async function addWorkout(page: Page, name: string, exercises: string[]) {
+  await page.getByRole('button', { name: 'Add workout' }).click()
+  const sheet = page.getByRole('dialog', { name: 'New workout' })
+  await sheet.getByRole('textbox', { name: 'Name' }).fill(name)
+  for (const exercise of exercises) await sheet.getByRole('button', { name: exercise, exact: true }).click()
+  await sheet.getByRole('button', { name: 'Save' }).click()
+  await expect(sheet).toBeHidden()
+}
+
 export const openRecords = (page: Page) => page.getByRole('link', { name: 'Records', exact: true }).last().click()
+export const openPlan = (page: Page) => page.getByRole('link', { name: 'Plan', exact: true }).last().click()
 export const openLog = (page: Page) => page.getByRole('link', { name: 'Log', exact: true }).last().click()

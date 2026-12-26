@@ -1,26 +1,29 @@
-import { Component, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Component, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { loadLibrary } from './data/library'
 import { useLive } from './data/useLive'
 import { History } from './screens/History'
 import { Log } from './screens/Log'
+import { Plan } from './screens/Plan'
 import { Profile } from './screens/Profile'
 import { Records } from './screens/Records'
-import { LogIcon, RecordsIcon } from './ui/icons'
-import { parseRoute, useHash } from './ui/route'
+import { LogIcon, PlanIcon, RecordsIcon } from './ui/icons'
+import { parseRoute, TAB_NAMES, useHash, type Tab } from './ui/route'
 import { primaryButton } from './ui/styles'
 import { UpdatePrompt } from './ui/UpdatePrompt'
 
-const TITLES = { log: 'Log', records: 'Records', history: 'Records', profile: 'Profile' }
+const TITLES = { ...TAB_NAMES, history: 'Records', profile: 'Profile' }
+const HIGHLIGHT = { log: '', plan: 'translate-x-full', records: 'translate-x-[200%]' }
 const query = () => loadLibrary()
 
 export function App() {
   const hash = useHash()
   const route = parseRoute(hash)
   const { data: library, error } = useLive(query)
-  // Profile belongs to neither tab, so the one it was opened from stays current and is where Back leads.
-  const [lastTab, setLastTab] = useState<'log' | 'records'>('log')
-  const tab = route.screen === 'profile' ? lastTab : route.screen === 'log' ? 'log' : 'records'
+  // Profile belongs to no tab, so the one it was opened from stays current and is where Back leads.
+  const [lastTab, setLastTab] = useState<Tab>('log')
+  const tab = route.screen === 'profile' ? lastTab : route.screen === 'history' ? 'records' : route.screen
   if (tab !== lastTab) setLastTab(tab)
+  const [picked, setPicked] = useState<string | null>(null)
   const main = useRef<HTMLElement>(null)
   const firstRender = useRef(true)
   const scrollPositions = useRef(new Map<string, number>())
@@ -59,8 +62,9 @@ export function App() {
           <>
             {/* Log stays mounted so a half-typed lift survives a look at Records. */}
             <div hidden={route.screen !== 'log'}>
-              <Log library={library} />
+              <Log library={library} picked={picked} setPicked={setPicked} />
             </div>
+            {route.screen === 'plan' && <Plan library={library} onChoose={setPicked} />}
             {route.screen === 'records' && <Records library={library} />}
             {route.screen === 'profile' && <Profile back={tab} />}
             {route.screen === 'history' && (
@@ -72,14 +76,15 @@ export function App() {
       {/* The strip beside the bar lets taps through to the list under it. */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 *:pointer-events-auto">
         <UpdatePrompt />
-        <nav aria-label="Main" className="tab-bar mx-auto w-[min(14.5rem,340px)] max-w-[calc(100%-1.5rem)] rounded-full p-1">
-          <div className="relative grid grid-cols-2">
+        <nav aria-label="Main" className="tab-bar mx-auto w-[min(19rem,380px)] max-w-[calc(100%-1.5rem)] rounded-full p-1">
+          <div className="relative grid grid-cols-3">
             <span
               aria-hidden="true"
-              className={`tab-highlight absolute inset-y-0 left-0 w-1/2 rounded-full bg-bar-highlight ${tab === 'log' ? '' : 'translate-x-full'}`}
+              className={`tab-highlight absolute inset-y-0 left-0 w-1/3 rounded-full bg-bar-highlight ${HIGHLIGHT[tab]}`}
             />
-            <Tab href="#/log" label="Log" icon={<LogIcon filled={tab === 'log'} />} current={tab === 'log'} />
-            <Tab href="#/records" label="Records" icon={<RecordsIcon filled={tab === 'records'} />} current={tab === 'records'} />
+            <TabLink tab="log" icon={LogIcon} current={tab} />
+            <TabLink tab="plan" icon={PlanIcon} current={tab} />
+            <TabLink tab="records" icon={RecordsIcon} current={tab} />
           </div>
         </nav>
       </div>
@@ -87,15 +92,22 @@ export function App() {
   )
 }
 
-function Tab({ href, label, icon, current }: { href: string; label: string; icon: ReactNode; current: boolean }) {
+interface TabProps {
+  tab: Tab
+  icon: ComponentType<{ filled: boolean }>
+  current: Tab
+}
+
+function TabLink({ tab, icon: Icon, current }: TabProps) {
+  const selected = tab === current
   return (
     <a
-      href={href}
-      aria-current={current ? 'page' : undefined}
-      className={`relative flex min-h-13 min-w-0 flex-col items-center justify-center rounded-full text-[min(0.75rem,18px)] leading-tight font-semibold transition-colors ${current ? 'text-ink' : 'text-muted'}`}
+      href={`#/${tab}`}
+      aria-current={selected ? 'page' : undefined}
+      className={`relative flex min-h-13 min-w-0 flex-col items-center justify-center rounded-full text-[min(0.75rem,18px)] leading-tight font-semibold transition-colors ${selected ? 'text-ink' : 'text-muted'}`}
     >
-      {icon}
-      {label}
+      <Icon filled={selected} />
+      {TAB_NAMES[tab]}
     </a>
   )
 }

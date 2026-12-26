@@ -98,9 +98,10 @@ Cards and buttons 16px, sheets 20px on the top corners. Text buttons are pills. 
 ## Components
 - **Entry card:** one card is one lift: exercise, weight and reps, date. Save sits under it. Log and Edit share it.
 - **Records list:** A to Z, one row per exercise, numbers right-aligned.
+- **Plan:** one card per workout, its name above it with Edit beside it. Rows open Log. Editing is a sheet with Save in its header, clear of the keypad.
 - **Best block:** heads an exercise's page. It is only for reading; nothing on it is tappable.
-- **Sheet:** for choosing an exercise and editing. Nearly full height, so the keypad never covers its fields. Drag the header, tap outside, tap Close or press Escape to dismiss.
-- **Tab bar:** a translucent capsule floating above the home indicator, as wide as its two tabs. The current tab has a filled icon and a soft neutral highlight, which slides across on a change.
+- **Sheet:** for choosing an exercise, and editing a lift or a workout. Nearly full height, so the keypad never covers its fields. Drag the header, tap outside, tap Close or press Escape to dismiss.
+- **Tab bar:** a translucent capsule floating above the home indicator, as wide as its three tabs. The current tab has a filled icon and a soft neutral highlight, which slides across on a change.
 - **Notice:** what happened, then Undo. Leaves after 10 seconds.
 - **Profile:** a page opened from the header, not a tab. The email and backup status, then Sync now and Export, then Log out. Without an account the same page is the sign-up form.
 - **Account forms:** one step at a time, one filled button each, other routes as text buttons below it.
@@ -115,4 +116,4 @@ Cards and buttons 16px, sheets 20px on the top corners. Text buttons are pills. 
 - **Don't** make a display block tappable, or a tappable row look like a poster.
 - **Don't** celebrate in words. The yellow does it. No confetti, badges or exclamation marks.
 - **Don't** show a spinner for anything saved on the phone.
-- **Don't** add a third tab.
+- **Don't** add a fourth tab.

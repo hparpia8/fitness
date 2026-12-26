@@ -6,7 +6,7 @@ import { syncOnce, type Cursor, type Remote, type RemoteRow } from './engine'
 
 /** A server that stamps rows like the real trigger does and hands them out in small pages. */
 class FakeServer implements Remote {
-  rows = { exercises: new Map<string, RemoteRow>(), lifts: new Map<string, RemoteRow>() }
+  rows = { exercises: new Map<string, RemoteRow>(), lifts: new Map<string, RemoteRow>(), workouts: new Map<string, RemoteRow>() }
   clock = Date.parse('2026-01-01T00:00:00Z')
   pushes: SyncedTable[] = []
   down = false

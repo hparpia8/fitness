@@ -6,6 +6,7 @@ const PAGE = 500
 const COLUMNS: Record<SyncedTable, string> = {
   exercises: 'id,name,created_at,updated_at,deleted_at',
   lifts: 'id,exercise_id,weight,reps,performed_on,created_at,updated_at,deleted_at',
+  workouts: 'id,name,exercise_ids,created_at,updated_at,deleted_at',
 }
 
 export function connect(url: string, key: string) {

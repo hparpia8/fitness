@@ -5,6 +5,8 @@ interface Props {
   open: boolean
   onClose: () => void
   title: string
+  /** The sheet's main button. In the header, so the keypad never covers it. */
+  action?: { label: string; onClick: () => void }
   children: ReactNode
 }
 
@@ -22,7 +24,7 @@ const project = (velocity: number, rate = 0.998) => ((velocity / 1000) * rate) /
  * Bottom sheet on a native modal dialog, which supplies the focus trap, Escape and inert background.
  * Drag the header down to dismiss.
  */
-export function Sheet({ open, onClose, title, children }: Props) {
+export function Sheet({ open, onClose, title, action, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const drag = useRef<Drag | null>(null)
   const titleId = useId()
@@ -104,7 +106,7 @@ export function Sheet({ open, onClose, title, children }: Props) {
       }}
     >
       <header
-        className="relative flex shrink-0 touch-none items-center gap-3 px-4 pt-4 pb-2"
+        className="relative flex shrink-0 touch-none items-center gap-2 px-4 pt-4 pb-2"
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
         onPointerUp={endDrag}
@@ -121,6 +123,11 @@ export function Sheet({ open, onClose, title, children }: Props) {
         >
           Close
         </button>
+        {action && (
+          <button type="button" onClick={action.onClick} className="press min-h-11 min-w-11 rounded-full bg-accent px-4 font-bold text-on-accent">
+            {action.label}
+          </button>
+        )}
       </header>
       <div className="flex min-h-0 flex-1 flex-col">{children}</div>
     </dialog>

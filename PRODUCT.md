@@ -19,12 +19,13 @@ Logs lifts and shows the best one for each exercise. It works when a repeat exer
 Installed to the Home Screen. Short, interrupted visits. Gyms are bright, dim or in a basement, so it follows the phone's light or dark setting and never needs a network.
 
 ## Capabilities and Constraints
-- Two tabs: Log and Records.
+- Three tabs: Log, Plan and Records.
+- A plan is named workouts, each a list of exercises. No sets, schedule or targets.
 - Best is the heaviest weight; ties go to more reps. 0 lb is a bodyweight lift.
 - Never blocks or judges an entry. Pounds only.
 - 31 preloaded exercises, plus custom ones.
 - Backup is optional and in the background. Anyone can create an account with an email and password, confirmed by an emailed code when an email provider is connected.
-- Not in v1: charts, programs, timers, streaks, social, 1RM estimates.
+- Not in v1: charts, ready-made programs, timers, streaks, social, 1RM estimates.
 - Undecided: the final name. "PR" is a working name.
 
 ## Brand Commitments

@@ -20,8 +20,14 @@ import { Notice } from '../ui/Notice'
 import { useNotice } from '../ui/useNotice'
 import { ExercisePicker } from './ExercisePicker'
 
-export function Log({ library }: { library: Library }) {
-  const [picked, setPicked] = useState<string | null>(null)
+interface Props {
+  library: Library
+  /** Chosen here or in Plan. null means the last one logged. */
+  picked: string | null
+  setPicked: (exerciseId: string) => void
+}
+
+export function Log({ library, picked, setPicked }: Props) {
   const [pickerOpen, setPickerOpen] = useState(false)
   const [draft, setDraft] = useState<Draft>(emptyDraft)
   const [problem, setProblem] = useState<{ field: DraftField; message: string } | null>(null)

@@ -3,7 +3,7 @@ import { db } from './db'
 import { loadLibrary } from './library'
 
 export async function buildExport(store = db) {
-  const { liftsByExercise, nameOf } = await loadLibrary(store)
+  const { liftsByExercise, workouts, nameOf } = await loadLibrary(store)
   const lifts = [...liftsByExercise.values()].flat().sort(newestFirst)
   return {
     app: 'PR',
@@ -19,6 +19,7 @@ export async function buildExport(store = db) {
       performed_on,
       created_at,
     })),
+    workouts: workouts.map(({ id, name, exercise_ids }) => ({ id, name, exercises: exercise_ids.map(nameOf) })),
   }
 }
 

@@ -11,14 +11,16 @@ Web app for logging gym PRs, on an iPhone, between sets, one hand. Anyone can cr
 - Tick finished steps in PLAN.md in the same PR.
 
 ## Product
-Two tabs, nothing else in the tab bar:
+Three tabs, nothing else in the tab bar:
 1. **Log** (opens first): exercise, weight, reps, Save. Date is today unless changed. After Save: short confirmation with Undo, form ready for the next one.
-2. **Records**: one row per exercise with its best lift and date. Tap for that exercise's history, edit and delete.
+2. **Plan**: named workouts, each a list of exercises. Tap one to open it in Log. No sets, schedule or targets (Hussein's call: keep it simple).
+3. **Records**: one row per exercise with its best lift and date. Tap for that exercise's history, edit and delete.
 
 - Best = heaviest weight; ties go to more reps. Bodyweight lifts allow 0 weight.
+- **Profile** is a page behind the header button, not a tab: account, backup status, export, Log out.
 - Never block or judge an entry. If it beats the best, say so quietly.
 - Unit is lb. Exercises are preloaded, searchable, recent first; custom ones can be added.
-- Not in v1: charts, programs, timers, streaks, social, 1RM estimates.
+- Not in v1: charts, ready-made programs, timers, streaks, social, 1RM estimates.
 
 ## Stack
 Vite, React, TypeScript (strict), Tailwind, Dexie (IndexedDB), vite-plugin-pwa, Supabase, Vitest, Playwright, Vercel. Ask before adding any other runtime dependency.
