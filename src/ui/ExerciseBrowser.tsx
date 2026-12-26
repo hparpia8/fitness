@@ -60,7 +60,7 @@ export function ExerciseBrowser({ library, lead, chosen, onPick, onCreate }: Pro
         }}
       >
         <span className="relative block">
-          <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-muted">
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">
             <SearchIcon />
           </span>
           <input
@@ -74,7 +74,7 @@ export function ExerciseBrowser({ library, lead, chosen, onPick, onCreate }: Pro
             maxLength={MAX_NAME_LENGTH}
             value={query}
             onChange={(event) => search(event.target.value)}
-            className="min-h-12 w-full rounded-card border border-field bg-surface pr-4 pl-11"
+            className="min-h-11 w-full rounded-card bg-surface pr-4 pl-10"
           />
         </span>
       </form>
@@ -93,7 +93,7 @@ export function ExerciseBrowser({ library, lead, chosen, onPick, onCreate }: Pro
           <button
             type="button"
             onClick={() => void create()}
-            className="press flex min-h-13 w-full items-center gap-3 rounded-card bg-surface px-4 py-2 text-left font-semibold"
+            className="press flex min-h-11 w-full items-center gap-3 rounded-card bg-surface px-3.5 py-2 text-left font-medium"
           >
             <PlusIcon />
             <span className="min-w-0 wrap-break-word">Add “{newName}”</span>
@@ -113,8 +113,8 @@ interface GroupProps extends Pick<Props, 'onPick'> {
 function Group({ title, exercises, chosen, onPick }: GroupProps) {
   if (exercises.length === 0) return null
   return (
-    <section className="pb-6">
-      <h3 className="px-1 pb-1.5 text-sm font-medium text-muted">{title}</h3>
+    <section className="pb-5">
+      <h3 className="px-3.5 pb-1.5 text-[0.8125rem] text-muted">{title}</h3>
       <ul className={`divide-y divide-line ${card}`}>
         {exercises.map(({ id, name }) => (
           <li key={id}>
@@ -122,7 +122,7 @@ function Group({ title, exercises, chosen, onPick }: GroupProps) {
               type="button"
               aria-pressed={chosen?.includes(id)}
               onClick={() => onPick(id)}
-              className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left -outline-offset-3 transition-colors active:bg-pressed"
+              className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left -outline-offset-3 transition-colors active:bg-pressed"
             >
               <span className="min-w-0 flex-1 wrap-break-word">{name}</span>
               {chosen?.includes(id) && <CheckIcon />}

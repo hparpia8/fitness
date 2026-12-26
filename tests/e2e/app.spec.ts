@@ -15,6 +15,7 @@ test.beforeEach(async ({ page }) => {
 
 const weight = (page: Page) => page.getByRole('textbox', { name: 'Weight (lb)' })
 const reps = (page: Page) => page.getByRole('textbox', { name: 'Reps' })
+const exercise = (page: Page) => page.getByRole('button', { name: /^Exercise/ })
 const save = (page: Page) => page.getByRole('button', { name: 'Save', exact: true })
 
 test('logs a first lift and keeps it after a reload', async ({ page }) => {
@@ -23,7 +24,8 @@ test('logs a first lift and keeps it after a reload', async ({ page }) => {
   await logLift(page, '225', '5')
   await page.reload()
   // Reopens on the last exercise, ready for two numbers and Save.
-  await expect(page.getByRole('button', { name: 'Bench Press Best 225 lb × 5, Today' })).toBeVisible()
+  await expect(exercise(page)).toHaveAccessibleName('Exercise Bench Press')
+  await expect(page.getByText('Best 225 lb × 5, Today')).toBeVisible()
   // iPhone 14: 844px, less the 47px status bar and about 335px of keypad.
   const box = await save(page).boundingBox()
   expect((box?.y ?? 999) + (box?.height ?? 0), 'Save stays above the keypad').toBeLessThan(462)
@@ -35,10 +37,11 @@ test('says so quietly when an entry beats the best, and never blocks one that do
   await logLift(page, '225', '5', 'Deadlift')
   await expect(page.getByText('New best')).toBeHidden()
   await logLift(page, '225', '6')
-  await expect(page.getByText('Saved. New best, up from 225 lb × 5.')).toBeVisible()
+  await expect(page.getByText('Saved 225 lb × 6 New best')).toBeVisible()
   await logLift(page, '135', '10')
-  await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: /Deadlift Best 225 lb × 6/ })).toBeVisible()
+  await expect(page.getByText('Saved 135 lb × 10')).toBeVisible()
+  await expect(page.getByText('New best')).toBeHidden()
+  await expect(page.getByText('Best 225 lb × 6, Today')).toBeVisible()
 })
 
 test('undo removes the entry and gives the numbers back', async ({ page }) => {
@@ -46,7 +49,7 @@ test('undo removes the entry and gives the numbers back', async ({ page }) => {
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByText('Entry removed')).toBeVisible()
   await expect(weight(page)).toHaveValue('315')
-  await expect(page.getByRole('button', { name: /Back Squat No lifts yet/ })).toBeVisible()
+  await expect(page.getByText('No lifts yet')).toBeVisible()
   await openRecords(page)
   await expect(page.getByText('No records yet')).toBeVisible()
 })
@@ -64,12 +67,12 @@ test('explains what is missing and puts focus there', async ({ page }) => {
   await expect(reps(page)).toBeFocused()
   await reps(page).fill('12')
   await save(page).click()
-  await expect(page.getByText('Dip, Bodyweight × 12')).toBeVisible()
+  await expect(page.getByText('Saved Bodyweight × 12')).toBeVisible()
 })
 
 test('adds a custom exercise and lists recents first', async ({ page }) => {
   await logLift(page, '185', '5', 'Front Squat')
-  await page.getByRole('button', { name: /^Front Squat/ }).click()
+  await exercise(page).click()
   const sheet = page.getByRole('dialog', { name: 'Exercise' })
   await sheet.getByRole('searchbox').fill('front squat')
   await expect(sheet.getByRole('button', { name: /^Add/ })).toBeHidden()
@@ -77,7 +80,7 @@ test('adds a custom exercise and lists recents first', async ({ page }) => {
   await sheet.getByRole('button', { name: 'Add “Zercher Squat”' }).click()
   await expect(weight(page)).toBeFocused()
   await logLift(page, '155', '5')
-  await page.getByRole('button', { name: /^Zercher Squat Best/ }).click()
+  await exercise(page).click()
   await expect(sheet.getByRole('listitem').nth(0)).toHaveText('Zercher Squat')
   await expect(sheet.getByRole('listitem').nth(1)).toHaveText('Front Squat')
 })
@@ -93,7 +96,7 @@ test('edits, back-dates and deletes from history', async ({ page }) => {
   const sheet = page.getByRole('dialog', { name: 'Overhead Press' })
   await sheet.getByRole('textbox', { name: 'Weight (lb)' }).fill('125')
   await sheet.getByLabel('Date').fill('2024-02-29')
-  await sheet.getByRole('button', { name: 'Save changes' }).click()
+  await sheet.getByRole('button', { name: 'Save' }).click()
   await expect(sheet).toBeHidden()
   await expect(page.getByRole('button', { name: '125 lb × 3 Feb 29, 2024' })).toBeVisible()
   await expect(page.getByRole('button', { name: /135 lb × 8.*Best/ })).toBeVisible()
@@ -123,7 +126,7 @@ test('plans a workout, logs from it, then edits and deletes it', async ({ page }
   // In the order they were picked, not A to Z.
   await expect(page.getByRole('listitem')).toHaveText([/^Overhead Press/, /^Bench Press/])
   await page.getByRole('link', { name: 'Bench Press' }).click()
-  await expect(page.getByRole('button', { name: /^Bench Press No lifts yet/ })).toBeVisible()
+  await expect(exercise(page)).toHaveAccessibleName('Exercise Bench Press')
   await logLift(page, '225', '5')
   await page.reload()
   await openPlan(page)
@@ -156,7 +159,7 @@ test('plans a workout, logs from it, then edits and deletes it', async ({ page }
 test('going back with a sheet open closes it instead of blocking the app', async ({ page }) => {
   await openRecords(page)
   await openLog(page)
-  await page.getByRole('button', { name: /^Choose exercise/ }).click()
+  await exercise(page).click()
   await expect(page.getByRole('dialog', { name: 'Exercise' })).toBeVisible()
   await page.goBack()
   await expect(page.getByRole('dialog', { name: 'Exercise' })).toBeHidden()
@@ -186,7 +189,7 @@ test('works from a cold start with no network', async ({ context, browserName })
   }
   await logLift(cold, '405', '1', 'Deadlift')
   await cold.reload()
-  await expect(cold.getByRole('button', { name: /Deadlift Best 405 lb × 1/ })).toBeVisible()
+  await expect(cold.getByText('Best 405 lb × 1, Today')).toBeVisible()
 })
 
 test('says so when a save fails, and keeps the numbers', async ({ page }) => {
@@ -217,7 +220,7 @@ test('exports every lift as JSON', async ({ page }) => {
 })
 
 test('drags the sheet down to dismiss, and springs back from a short drag', async ({ page }) => {
-  await page.getByRole('button', { name: /^Choose exercise/ }).click()
+  await exercise(page).click()
   const sheet = page.getByRole('dialog', { name: 'Exercise' })
   const heading = sheet.getByRole('heading', { name: 'Exercise', exact: true })
   const drag = async (distance: number, steps: number) => {

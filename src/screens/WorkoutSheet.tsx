@@ -4,7 +4,9 @@ import type { Library } from '../data/library'
 import { cleanName, MAX_NAME_LENGTH } from '../domain/exercises'
 import { requestSync } from '../sync/sync'
 import { ExerciseBrowser } from '../ui/ExerciseBrowser'
+import { FormRow } from '../ui/FormRow'
 import { Sheet } from '../ui/Sheet'
+import { card } from '../ui/styles'
 
 interface Props {
   library: Library
@@ -59,10 +61,10 @@ export function WorkoutSheet({ library, workout, open, onClose, onDelete }: Prop
       title={workout ? 'Edit workout' : 'New workout'}
       action={{ label: 'Save', onClick: () => void save() }}
     >
-      <div className="px-4 pt-1 pb-3">
-        <label className="block text-sm font-medium text-muted">
-          Name
-          <input
+      <div className="px-4 pt-1.5 pb-3">
+        <div className={card}>
+          <FormRow
+            label="Name"
             ref={nameRef}
             type="text"
             name="workout"
@@ -79,10 +81,9 @@ export function WorkoutSheet({ library, workout, open, onClose, onDelete }: Prop
             onKeyDown={(event) => {
               if (event.key === 'Enter') event.currentTarget.blur()
             }}
-            className="mt-1 min-h-12 w-full rounded-card border border-field bg-surface px-4 font-normal text-ink"
           />
-        </label>
-        <p role="alert" className="font-medium text-danger not-empty:mt-2">
+        </div>
+        <p role="alert" className="px-3.5 text-sm font-medium text-danger not-empty:mt-2">
           {problem}
         </p>
       </div>
@@ -98,8 +99,8 @@ export function WorkoutSheet({ library, workout, open, onClose, onDelete }: Prop
         }}
       />
       {workout && (
-        <div className="border-t border-line px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
-          <button type="button" onClick={onDelete} className="press min-h-12 w-full rounded-card font-semibold text-danger">
+        <div className="border-t border-line px-4 pt-1 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
+          <button type="button" onClick={onDelete} className="press min-h-11 w-full text-danger">
             Delete workout
           </button>
         </div>

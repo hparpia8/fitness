@@ -56,7 +56,7 @@ export function App() {
     <>
       <main
         ref={main}
-        className="mx-auto max-w-[34rem] px-4 pt-[env(safe-area-inset-top)] pb-[calc(env(safe-area-inset-bottom)+7rem)]"
+        className="mx-auto max-w-[34rem] px-4 pt-[calc(env(safe-area-inset-top)+0.25rem)] pb-[calc(env(safe-area-inset-bottom)+6rem)]"
       >
         {library && (
           <>
@@ -76,7 +76,7 @@ export function App() {
       {/* The strip beside the bar lets taps through to the list under it. */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 *:pointer-events-auto">
         <UpdatePrompt />
-        <nav aria-label="Main" className="tab-bar mx-auto w-[min(19rem,380px)] max-w-[calc(100%-1.5rem)] rounded-full p-1">
+        <nav aria-label="Main" className="tab-bar mx-auto w-[min(15.5rem,380px)] max-w-[calc(100%-1.5rem)] rounded-full p-0.5">
           <div className="relative grid grid-cols-3">
             <span
               aria-hidden="true"
@@ -104,7 +104,7 @@ function TabLink({ tab, icon: Icon, current }: TabProps) {
     <a
       href={`#/${tab}`}
       aria-current={selected ? 'page' : undefined}
-      className={`relative flex min-h-13 min-w-0 flex-col items-center justify-center rounded-full text-[min(0.75rem,18px)] leading-tight font-semibold transition-colors ${selected ? 'text-ink' : 'text-muted'}`}
+      className={`relative flex min-h-11 min-w-0 flex-col items-center justify-center rounded-full text-[min(0.6875rem,17px)] leading-tight font-semibold transition-colors ${selected ? 'text-ink' : 'text-muted'}`}
     >
       <Icon filled={selected} />
       {TAB_NAMES[tab]}
@@ -115,7 +115,7 @@ function TabLink({ tab, icon: Icon, current }: TabProps) {
 function Failure() {
   return (
     <main className="mx-auto max-w-80 px-4 pt-32 text-center" role="alert">
-      <h1 className="text-xl font-semibold">Your lifts couldn’t be opened</h1>
+      <h1 className="font-semibold">Your lifts couldn’t be opened</h1>
       <p className="mt-1 text-muted">Nothing was deleted. Reloading usually fixes this.</p>
       <button
         type="button"

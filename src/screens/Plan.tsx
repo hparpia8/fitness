@@ -6,7 +6,7 @@ import { requestSync } from '../sync/sync'
 import { Header } from '../ui/Header'
 import { ChevronRight } from '../ui/icons'
 import { FloatingNotice } from '../ui/Notice'
-import { card, primaryButton, textButton } from '../ui/styles'
+import { card, primaryButton } from '../ui/styles'
 import { useNotice } from '../ui/useNotice'
 import { WorkoutSheet } from './WorkoutSheet'
 
@@ -49,11 +49,11 @@ export function Plan({ library, onChoose }: { library: Library; onChoose: (exerc
 
   return (
     <>
-      <Header title="Plan" />
+      <Header title="Plan">{workouts.length > 0 && add}</Header>
       {workouts.length === 0 ? (
         <div className="pt-24 text-center">
-          <p className="text-2xl font-bold tracking-tight">No workouts yet</p>
-          <p className="mx-auto mt-1 mb-6 max-w-64 text-balance text-muted">
+          <p className="font-semibold">No workouts yet</p>
+          <p className="mx-auto mt-1 mb-3 max-w-64 text-sm text-balance text-muted">
             Name one and pick its exercises. Tap an exercise at the gym to log it.
           </p>
           {add}
@@ -61,10 +61,10 @@ export function Plan({ library, onChoose }: { library: Library; onChoose: (exerc
       ) : (
         <>
           {workouts.map((workout) => (
-            <section key={workout.id} className="mb-6">
-              <div className="mb-1.5 flex items-center justify-between gap-3">
-                <h2 className="min-w-0 pl-1 text-xl leading-tight font-bold tracking-tight wrap-break-word">{workout.name}</h2>
-                <button type="button" aria-label={`Edit ${workout.name}`} onClick={() => edit(workout)} className={textButton}>
+            <section key={workout.id} className="mb-3">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="min-w-0 pl-3.5 leading-tight font-semibold wrap-break-word">{workout.name}</h2>
+                <button type="button" aria-label={`Edit ${workout.name}`} onClick={() => edit(workout)} className="press min-h-11 min-w-11 px-3.5 text-sm font-medium text-muted">
                   Edit
                 </button>
               </div>
@@ -76,11 +76,11 @@ export function Plan({ library, onChoose }: { library: Library; onChoose: (exerc
                       <a
                         href="#/log"
                         onClick={() => onChoose(id)}
-                        className="flex min-h-13 items-center gap-2 py-2 pr-3 pl-4 -outline-offset-3 transition-colors active:bg-pressed"
+                        className="flex min-h-11 items-center gap-1.5 py-2 pr-2.5 pl-3.5 -outline-offset-3 transition-colors active:bg-pressed"
                       >
                         <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
-                          <span className="min-w-0 font-medium wrap-break-word">{library.nameOf(id)}</span>{' '}
-                          {best && <span className="text-muted tabular-nums">{formatLift(best)}</span>}
+                          <span className="min-w-0 wrap-break-word">{library.nameOf(id)}</span>{' '}
+                          {best && <span className="text-sm text-muted tabular-nums">{formatLift(best)}</span>}
                         </span>
                         <span className="text-muted">
                           <ChevronRight />
@@ -92,7 +92,6 @@ export function Plan({ library, onChoose }: { library: Library; onChoose: (exerc
               </ul>
             </section>
           ))}
-          <div className="grid">{add}</div>
         </>
       )}
 

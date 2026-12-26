@@ -5,16 +5,16 @@
   --color-ground: var(--ground);
   --color-surface: var(--surface);
   --color-pressed: var(--pressed);
+  --color-active: var(--active);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-field: var(--field);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
-  --color-on-accent-muted: var(--on-accent-muted);
   --color-danger: var(--danger);
   --color-bar-highlight: var(--bar-highlight);
-  --radius-card: 1rem;
+  --radius-card: 0.75rem;
 }
 
 :root {
@@ -22,13 +22,13 @@
   --ground: #f1f1ef;
   --surface: #ffffff;
   --pressed: #e2e2de;
+  --active: #f8f8f6;
   --ink: #14130f;
   --muted: #5c5a52;
   --line: #dddcd6;
   --field: #85837a;
   --accent: #ffcb1f;
   --on-accent: #14130f;
-  --on-accent-muted: #5a4600;
   --danger: #b3261e;
   --bar: rgb(255 255 255 / 0.88);
   --bar-edge: rgb(20 19 15 / 0.08);
@@ -42,6 +42,7 @@
     --ground: #0e0e0c;
     --surface: #1d1c19;
     --pressed: #302e29;
+    --active: #252420;
     --ink: #f5f4ef;
     --muted: #a9a69b;
     --line: #33312c;
@@ -57,7 +58,6 @@
 @media (prefers-contrast: more) {
   :root {
     --muted: var(--ink);
-    --on-accent-muted: var(--on-accent);
     --line: var(--field);
   }
 }
@@ -73,10 +73,10 @@
     scrollbar-color: var(--field) transparent;
   }
 
-  /* iOS only: follow the text size set in Settings. */
+  /* iOS only: follow the text size set in Settings. "Callout" is 16px by default, so a rem is the same everywhere. */
   @supports (-webkit-touch-callout: none) {
     html {
-      font: -apple-system-body;
+      font: -apple-system-callout;
     }
   }
 
@@ -140,6 +140,36 @@
   }
 }
 
+/* A button that looks 34px tall and takes taps over 44px. --fill is its colour. */
+@utility compact {
+  position: relative;
+  isolation: isolate;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0.3125rem 0;
+    z-index: -1;
+    border-radius: 0.625rem;
+    background: var(--fill);
+  }
+  &:focus-visible {
+    outline: none;
+  }
+  &:focus-visible::before {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
+
+/* The caret and the tint of its row show where typing goes, as in iOS forms. */
+@utility row-input {
+  &:focus-visible {
+    outline: none;
+  }
+}
+
 /* Floats over the content, clear of the home indicator. */
 @utility tab-bar {
   margin-bottom: max(0.75rem, env(safe-area-inset-bottom) - 0.75rem);
@@ -167,17 +197,7 @@
   }
 }
 
-/* As large as fits the width it is given, up to a cap. --ems is roughly how many ems wide the text is. */
-@utility fit-width {
-  font-size: max(16px, min(4.5rem, 100cqi / var(--ems)));
-}
-
-/* Weight and reps share one size: the largest at which both fit their cells (3/5 and 2/5 of the card). */
-@utility entry-size {
-  font-size: max(16px, min(2.5rem, (60cqi - 2rem) / var(--weight-ems), (40cqi - 2rem) / var(--reps-ems)));
-}
-
-/* A new best: yellow fills the exercise row from the left, and stays until the next lift is typed. */
+/* A new best: yellow fills its tag from the left. */
 @utility record-fill {
   animation: record-fill 620ms var(--settle);
   @media (prefers-reduced-motion: reduce) {

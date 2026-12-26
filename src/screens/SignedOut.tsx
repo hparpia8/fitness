@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type ReactNode, type SubmitEvent } from 'react'
+import { useState, type ReactNode, type SubmitEvent } from 'react'
 import {
   cancelCode,
   confirmCode,
@@ -11,8 +11,9 @@ import {
   type AuthResult,
 } from '../sync/auth'
 import { useAccount } from '../sync/useAccount'
+import { FormRow } from '../ui/FormRow'
 import { PageTitle } from '../ui/PageTitle'
-import { primaryButton, secondaryButton, textButton } from '../ui/styles'
+import { card, secondaryButton, submitButton, textButton } from '../ui/styles'
 
 type Step = 'sign-in' | 'create' | 'forgot'
 
@@ -73,7 +74,7 @@ export function SignedOut() {
     return (
       <section role="alert">
         <PageTitle>This phone’s lifts came from another account</PageTitle>
-        <p className="mt-1 mb-4 text-muted">Copy them into the account you just signed in to?</p>
+        <p className="mt-1 mb-3 text-sm text-muted">Copy them into the account you just signed in to?</p>
         <div className="grid gap-3">
           <button type="button" className={secondaryButton} onClick={() => answer(true)}>
             Copy lifts and sign in
@@ -125,11 +126,11 @@ export function SignedOut() {
           },
         ]}
       >
-        <Field label="Code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={12} />
+        <FormRow label="Code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={12} />
         {needsPassword && (
-          <Field
+          <FormRow
             label={reset ? 'New password' : 'Password'}
-            hint="At least 8 characters"
+            placeholder="At least 8 characters"
             name="password"
             type="password"
             autoComplete="new-password"
@@ -143,7 +144,7 @@ export function SignedOut() {
     setStep(next)
     return {}
   }
-  const email = <Field label="Email" name="email" type="email" autoComplete="username" autoCapitalize="none" />
+  const email = <FormRow label="Email" name="email" type="email" autoComplete="username" autoCapitalize="none" />
 
   if (step === 'create') {
     return (
@@ -165,9 +166,9 @@ export function SignedOut() {
         links={[{ label: 'I already have an account', onClick: () => goTo('sign-in') }]}
       >
         {email}
-        <Field
+        <FormRow
           label="Password"
-          hint="At least 8 characters"
+          placeholder="At least 8 characters"
           name="password"
           type="password"
           autoComplete="new-password"
@@ -216,7 +217,7 @@ export function SignedOut() {
       ]}
     >
       {email}
-      <Field label="Password" name="password" type="password" autoComplete="current-password" />
+      <FormRow label="Password" name="password" type="password" autoComplete="current-password" />
     </AuthForm>
   )
 }
@@ -251,22 +252,22 @@ function AuthForm({ title, intro, action, children, onSubmit, links }: AuthFormP
       }}
     >
       <PageTitle>{title}</PageTitle>
-      <p className="mt-1 mb-4 wrap-break-word text-muted">{intro}</p>
-      <div className="grid gap-4">{children}</div>
-      <p role="alert" className="font-medium text-danger not-empty:mt-3">
+      <p className="mt-1 mb-3 text-sm wrap-break-word text-muted">{intro}</p>
+      <div className={`divide-y divide-line ${card}`}>{children}</div>
+      <p role="alert" className="px-3.5 text-sm font-medium text-danger not-empty:mt-2">
         {answer.problem}
       </p>
-      <p role="status" className="font-medium not-empty:mt-3">
+      <p role="status" className="px-3.5 text-sm font-medium not-empty:mt-2">
         {answer.sent}
       </p>
       <button
         type="submit"
         disabled={busy}
-        className={`mt-5 w-full ${primaryButton}`}
+        className={`mt-4 ${submitButton}`}
       >
         {busy ? 'One moment…' : action}
       </button>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-2 flex flex-wrap gap-2">
         {links.map(({ label, onClick }) => (
           <button
             key={label}
@@ -280,26 +281,5 @@ function AuthForm({ title, intro, action, children, onSubmit, links }: AuthFormP
         ))}
       </div>
     </form>
-  )
-}
-
-function Field({ label, hint, ...input }: { label: string; hint?: string } & ComponentProps<'input'>) {
-  const hintId = `${input.name ?? ''}-hint`
-  return (
-    <div>
-      <label className="block font-medium">
-        {label}
-        <input
-          {...input}
-          aria-describedby={hint && hintId}
-          className="mt-1.5 min-h-12 w-full rounded-card border border-field bg-surface px-4 font-normal"
-        />
-      </label>
-      {hint && (
-        <p id={hintId} className="mt-1 text-sm text-muted">
-          {hint}
-        </p>
-      )}
-    </div>
   )
 }

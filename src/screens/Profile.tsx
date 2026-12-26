@@ -24,7 +24,7 @@ export function Profile({ back }: { back: Tab }) {
       {!syncConfigured ? (
         <>
           <PageTitle>Backup</PageTitle>
-          <p className="mt-1 text-muted">Lifts are saved on this phone only. Sync isn’t set up for this copy of the app.</p>
+          <p className="mt-1 text-sm text-muted">Lifts are saved on this phone only. Sync isn’t set up for this copy of the app.</p>
           <ExportOnly />
         </>
       ) : !loaded ? null : account ? (
@@ -59,11 +59,11 @@ function SignedIn({ email }: { email: string }) {
   return (
     <>
       <PageTitle>Profile</PageTitle>
-      <div className={`mt-3 flex items-center gap-4 p-4 ${card}`}>
+      <div className={`mt-2 flex items-center gap-3 px-3.5 py-3 ${card}`}>
         <Avatar email={email} large />
         <div className="min-w-0 flex-1">
-          <p className="font-semibold wrap-anywhere">{email}</p>
-          <p role="status" className="mt-0.5 text-sm text-muted">
+          <p className="font-semibold leading-snug wrap-anywhere">{email}</p>
+          <p role="status" className="text-[0.8125rem] text-muted">
             {status}
           </p>
         </div>
@@ -77,14 +77,14 @@ function SignedIn({ email }: { email: string }) {
       <button type="button" className={`mt-4 ${secondaryButton}`} onClick={() => void signOut().catch(() => undefined)}>
         Log out
       </button>
-      <p className="mt-2 px-4 text-sm text-muted">Your lifts stay on this phone after you log out.</p>
+      <p className="mt-2 px-3.5 text-[0.8125rem] text-muted">Your lifts stay on this phone after you log out.</p>
     </>
   )
 }
 
 function ExportOnly() {
   return (
-    <section className="mt-8">
+    <section className="mt-6">
       <h2 className="sr-only">Your data</h2>
       <div className={card}>
         <ExportRow />
@@ -106,9 +106,9 @@ function ExportRow() {
         }}
       >
         <span className="block">Export</span>
-        <span className="block text-sm font-normal text-muted">Your lifts and plan as a JSON file</span>
+        <span className="block text-[0.8125rem] text-muted">Your lifts and plan as a JSON file</span>
       </button>
-      <p role="alert" className="px-4 font-medium text-danger not-empty:pb-3">
+      <p role="alert" className="px-3.5 text-sm font-medium text-danger not-empty:pb-3">
         {failed && 'The export didn’t work. Try again.'}
       </p>
     </div>

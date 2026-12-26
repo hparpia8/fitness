@@ -1,12 +1,12 @@
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import { restoreLift } from '../data/db'
 import type { Library } from '../data/library'
 import { bestLift, formatDay, formatLift, newestFirst, type Lift } from '../domain/lifts'
 import { requestSync } from '../sync/sync'
 import { ChevronLeft, ChevronRight } from '../ui/icons'
-import { emsWide, LiftNumber } from '../ui/LiftNumber'
+import { LiftNumber } from '../ui/LiftNumber'
 import { FloatingNotice } from '../ui/Notice'
-import { backLink } from '../ui/styles'
+import { backLink, bestTag, card, pageTitle } from '../ui/styles'
 import { useNotice } from '../ui/useNotice'
 import { EditSheet } from './EditSheet'
 
@@ -36,27 +36,15 @@ export function History({ library, exerciseId }: { library: Library; exerciseId:
         <ChevronLeft />
         Records
       </a>
-      <h1 tabIndex={-1} className="text-[min(1.875rem,12vw)] leading-tight font-bold tracking-tight wrap-break-word">
+      <h1 tabIndex={-1} className={pageTitle}>
         {library.nameOf(exerciseId)}
       </h1>
-      {best && (
-        <div className="mt-3 mb-4 rounded-card bg-accent p-4 text-on-accent">
-          <p className="flex justify-between gap-3 font-semibold">
-            <span>Best</span> <span className="font-medium text-on-accent-muted">{formatDay(best.performed_on)}</span>
-          </p>
-          <p className="@container mt-2">
-            <span className="sr-only">{formatLift(best)}</span>
-            <span className="fit-width block leading-none" style={{ '--ems': emsWide(best) } as CSSProperties}>
-              <LiftNumber {...best} />
-            </span>
-          </p>
-        </div>
-      )}
+      <p className="mt-0.5 mb-3 text-sm text-muted tabular-nums">{best && `Best ${formatLift(best)}, ${formatDay(best.performed_on)}`}</p>
 
       {lifts.length === 0 ? (
         <p className="py-10 text-center text-muted">No lifts here. Log one and it shows up in this list.</p>
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-card bg-surface">
+        <ul className={`divide-y divide-line ${card}`}>
           {lifts.map((lift) => (
             <li key={lift.id}>
               <button
@@ -65,16 +53,16 @@ export function History({ library, exerciseId }: { library: Library; exerciseId:
                   setEditing(lift)
                   setOpen(true)
                 }}
-                className="flex min-h-15 w-full items-center gap-2 py-3 pr-3 pl-4 text-left -outline-offset-3 transition-colors active:bg-pressed"
+                className="flex min-h-11 w-full items-center gap-2 py-2 pr-2.5 pl-3.5 text-left -outline-offset-3 transition-colors active:bg-pressed"
               >
                 <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <span className="sr-only">{formatLift(lift)} </span>
-                  <span className="text-[min(1.5rem,10vw)]">
+                  <span className="text-[min(1.0625rem,9vw)]">
                     <LiftNumber {...lift} />
                   </span>
-                  <span className="text-muted">{formatDay(lift.performed_on)}</span>
+                  <span className="text-sm text-muted">{formatDay(lift.performed_on)}</span>
                 </span>
-                {lift === best && <span className="rounded-full bg-accent px-2.5 py-0.5 text-sm font-semibold text-on-accent">Best</span>}
+                {lift === best && <span className={bestTag}>Best</span>}
                 <span className="text-muted">
                   <ChevronRight />
                 </span>

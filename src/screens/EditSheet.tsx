@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { deleteLift, updateLift } from '../data/db'
 import { parseDraft, type Draft, type DraftField, type Lift } from '../domain/lifts'
 import { requestSync } from '../sync/sync'
 import { LiftFields } from '../ui/LiftFields'
+import { secondaryButton } from '../ui/styles'
 import { Sheet } from '../ui/Sheet'
 
 interface Props {
@@ -21,6 +22,7 @@ const toDraft = (lift: Lift): Draft => ({
 })
 
 export function EditSheet({ lift, exerciseName, open, onClose, onSaved, onDeleted }: Props) {
+  const formId = useId()
   const [draft, setDraft] = useState(() => toDraft(lift))
   const [wasOpen, setWasOpen] = useState(open)
   const [problem, setProblem] = useState<{ field: DraftField; message: string } | null>(null)
@@ -68,10 +70,11 @@ export function EditSheet({ lift, exerciseName, open, onClose, onSaved, onDelete
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title={exerciseName}>
+    <Sheet open={open} onClose={onClose} title={exerciseName} action={{ label: 'Save', form: formId }}>
       <form
+        id={formId}
         noValidate
-        className="overflow-y-auto px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
+        className="overflow-y-auto px-4 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
         onSubmit={(event) => {
           event.preventDefault()
           void save()
@@ -86,12 +89,11 @@ export function EditSheet({ lift, exerciseName, open, onClose, onSaved, onDelete
           problem={problem}
           weightRef={weightRef}
           repsRef={repsRef}
-          action="Save changes"
         />
         <button
           type="button"
           onClick={() => void remove()}
-          className="press mt-3 min-h-12 w-full rounded-card font-semibold text-danger"
+          className={`mt-4 ${secondaryButton} text-danger`}
         >
           Delete entry
         </button>

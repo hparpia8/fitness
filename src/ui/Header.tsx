@@ -3,40 +3,48 @@ import { useAccount } from '../sync/useAccount'
 import { syncConfigured } from '../sync/client'
 import { useSyncState } from '../sync/sync'
 import { Avatar } from './Avatar'
-import { CloudOffIcon } from './icons'
+import { PersonIcon } from './icons'
+import { pageTitle } from './styles'
 
-function useSyncStatus(): { icon: ReactNode; text: string | null; label: string } {
+/** `text` shows only when something needs attention. `label` always says where the button leads. */
+function useSyncStatus(): { email?: string; text?: string; label: string } {
   const { online, failed } = useSyncState()
   const { account, hadAccount, loaded, pendingCode } = useAccount()
   if (account) {
-    const icon = <Avatar email={account.email} />
-    if (!online) return { icon, text: 'Offline', label: 'Offline. Profile' }
-    if (failed) return { icon, text: 'Not synced', label: 'Not synced. Profile' }
-    return { icon, text: null, label: 'Profile' }
+    const { email } = account
+    if (!online) return { email, text: 'Offline', label: 'Offline. Profile' }
+    if (failed) return { email, text: 'Not synced', label: 'Not synced. Profile' }
+    return { email, label: 'Profile' }
   }
-  if (!online) return { icon: <CloudOffIcon />, text: 'Offline', label: 'Offline. Backup and export' }
-  if (!syncConfigured || !loaded) return { icon: <CloudOffIcon />, text: null, label: 'Backup and export' }
-  if (pendingCode) return { icon: null, text: 'Enter code', label: 'Enter code from your email' }
-  return hadAccount
-    ? { icon: null, text: 'Sign in', label: 'Sign in to back up' }
-    : { icon: null, text: 'Sign up', label: 'Sign up to back up' }
+  if (!online) return { text: 'Offline', label: 'Offline. Backup and export' }
+  if (!syncConfigured || !loaded) return { label: 'Backup and export' }
+  if (pendingCode) return { text: 'Enter code', label: 'Enter code from your email' }
+  return { label: hadAccount ? 'Sign in to back up' : 'Sign up to back up' }
 }
 
-export function Header({ title }: { title: string }) {
-  const { icon, text, label } = useSyncStatus()
+/** The page's name, the account, then the page's main button if it has one. */
+export function Header({ title, children }: { title: string; children?: ReactNode }) {
+  const { email, text, label } = useSyncStatus()
   return (
-    <header className="flex min-h-15 items-center justify-between gap-2 py-2">
-      <h1 tabIndex={-1} className="text-[min(1.875rem,12vw)] leading-tight font-bold tracking-tight">
+    <header className="mb-1.5 flex min-h-11 flex-wrap items-center justify-end gap-x-1">
+      <h1 tabIndex={-1} className={`mr-auto ${pageTitle}`}>
         {title}
       </h1>
       <a
         href="#/profile"
         aria-label={label}
-        className={`press flex min-h-11 min-w-[min(2.75rem,72px)] items-center justify-center gap-2 rounded-full bg-surface font-semibold whitespace-nowrap ${text ? 'pl-4' : ''} ${text && !icon ? 'pr-4' : text ? 'pr-1.5' : ''}`}
+        className="press flex min-h-11 min-w-[min(2.75rem,60px)] items-center justify-center gap-2 text-sm font-medium whitespace-nowrap text-muted last:-mr-1.5"
       >
         {text}
-        {icon}
+        {email ? (
+          <Avatar email={email} />
+        ) : (
+          <span className="flex size-[min(2rem,48px)] items-center justify-center rounded-full bg-pressed text-ink">
+            <PersonIcon />
+          </span>
+        )}
       </a>
+      {children}
     </header>
   )
 }

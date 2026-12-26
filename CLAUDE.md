@@ -35,8 +35,8 @@ Vite, React, TypeScript (strict), Tailwind, Dexie (IndexedDB), vite-plugin-pwa, 
 
 ## Design
 - Use the **impeccable** skill for all UI work (mode: Operate) and **apple-design** for motion and touch. If they disagree, DESIGN.md wins.
-- Follow Apple's Human Interface Guidelines: system font stack, 44px minimum targets, safe areas, bottom tab bar, sheets, light and dark. No Apple logos, images or bundled SF fonts.
-- Minimal: one accent colour, one primary action per screen, numbers largest, tabular digits, numeric keypad for weight and reps, inputs 16px or larger so iOS doesn't zoom.
+- Follow Apple's Human Interface Guidelines: system font stack, 44px minimum targets (a button may look smaller than its target), safe areas, bottom tab bar, sheets, light and dark. No Apple logos, images or bundled SF fonts.
+- Minimal: one accent colour, one primary action per screen, regular iPhone sizes (Hussein's call: nothing oversized), tabular digits, numeric keypad for weight and reps, inputs 16px or larger so iOS doesn't zoom.
 - WCAG 2.2 AA, reduced motion respected. Every screen has empty, offline and error states.
 
 ## Commands

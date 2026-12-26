@@ -1,11 +1,17 @@
-const button = 'press rounded-card font-semibold'
+/** Looks 34px tall but takes taps over 44px. See `compact` in index.css. */
+const compact = 'press compact px-[min(0.875rem,20px)] text-[min(0.9375rem,26px)] font-semibold'
 
 /** Yellow, one per screen: the thing to press. */
-export const primaryButton = `${button} min-h-14 bg-accent px-6 text-xl font-bold text-on-accent`
-export const secondaryButton = `${button} min-h-12 w-full bg-surface px-4 text-ink`
-export const textButton = 'press min-h-11 min-w-11 rounded-full bg-pressed px-4 font-semibold text-ink'
+export const primaryButton = `${compact} [--fill:var(--accent)] text-on-accent`
+export const textButton = `${compact} [--fill:var(--pressed)] text-ink`
+/** Ends a form of its own, such as sign-up, so it spans the fields above it. */
+export const submitButton = 'press min-h-11 w-full rounded-card bg-accent px-4 font-semibold text-on-accent'
+export const secondaryButton = 'press min-h-11 w-full rounded-card bg-surface px-4'
 export const card = 'overflow-hidden rounded-card bg-surface'
 /** A full-width row in a card that does something. */
 export const rowButton =
-  'min-h-13 w-full px-4 py-2 text-left font-medium -outline-offset-3 transition-colors active:bg-pressed disabled:text-muted'
-export const backLink = 'press -ml-1.5 inline-flex min-h-14 items-center gap-0.5 pr-3 font-semibold'
+  'min-h-11 w-full px-3.5 py-2 text-left -outline-offset-3 transition-colors active:bg-pressed disabled:text-muted'
+export const backLink = 'press -ml-1.5 inline-flex min-h-11 items-center gap-0.5 pr-3 text-[0.9375rem] font-medium'
+/** Yellow, small: this lift is the best one. */
+export const bestTag = 'rounded-md bg-accent px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-on-accent'
+export const pageTitle = 'text-[min(1.25rem,10vw)] leading-tight font-bold tracking-tight wrap-break-word'

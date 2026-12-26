@@ -1,12 +1,12 @@
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from 'react'
-import { textButton } from './styles'
+import { primaryButton, textButton } from './styles'
 
 interface Props {
   open: boolean
   onClose: () => void
   title: string
   /** The sheet's main button. In the header, so the keypad never covers it. */
-  action?: { label: string; onClick: () => void }
+  action?: { label: string; onClick: () => void } | { label: string; form: string }
   children: ReactNode
 }
 
@@ -106,14 +106,14 @@ export function Sheet({ open, onClose, title, action, children }: Props) {
       }}
     >
       <header
-        className="relative flex shrink-0 touch-none items-center gap-2 px-4 pt-4 pb-2"
+        className="relative flex shrink-0 touch-none items-center gap-2 px-4 pt-3 pb-1.5"
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
       >
         <span className="absolute top-1.5 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full bg-field" aria-hidden="true" />
-        <h2 id={titleId} className="min-w-0 flex-1 text-xl font-bold tracking-tight">
+        <h2 id={titleId} className="min-w-0 flex-1 text-[1.0625rem] font-semibold wrap-break-word">
           {title}
         </h2>
         <button
@@ -124,7 +124,7 @@ export function Sheet({ open, onClose, title, action, children }: Props) {
           Close
         </button>
         {action && (
-          <button type="button" onClick={action.onClick} className="press min-h-11 min-w-11 rounded-full bg-accent px-4 font-bold text-on-accent">
+          <button {...('form' in action ? { type: 'submit', form: action.form } : { type: 'button', onClick: action.onClick })} className={primaryButton}>
             {action.label}
           </button>
         )}

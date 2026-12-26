@@ -58,7 +58,7 @@ test('lifts logged before sign-in and while offline reach a second device', asyn
   await openLog(first)
 
   await context.setOffline(true)
-  await first.getByRole('button', { name: /^Bench Press/ }).click()
+  await first.getByRole('button', { name: /^Exercise/ }).click()
   await first.getByRole('searchbox').fill('Zercher Squat')
   await first.getByRole('button', { name: /^Add/ }).click()
   await expect(first.getByRole('textbox', { name: 'Weight (lb)' })).toBeFocused()
@@ -134,7 +134,7 @@ test('explains a wrong password, and signing out keeps the lifts', async ({ brow
   await page.getByRole('button', { name: 'Log out' }).click()
   await expect(page.getByLabel('Email')).toBeVisible()
   await openLog(page)
-  await expect(page.getByRole('button', { name: /Bench Press Best 225/ })).toBeVisible()
+  await expect(page.getByText(/^Best 225/)).toBeVisible()
 
   // A different account is asked about first, then gets a copy.
   const other = await createUser()

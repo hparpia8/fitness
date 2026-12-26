@@ -17,6 +17,7 @@ import { Header } from '../ui/Header'
 import { ChevronRight } from '../ui/icons'
 import { LiftFields } from '../ui/LiftFields'
 import { Notice } from '../ui/Notice'
+import { primaryButton, rowButton } from '../ui/styles'
 import { useNotice } from '../ui/useNotice'
 import { ExercisePicker } from './ExercisePicker'
 
@@ -33,8 +34,6 @@ export function Log({ library, picked, setPicked }: Props) {
   const [problem, setProblem] = useState<{ field: DraftField; message: string } | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
   const { notice, show, clear } = useNotice()
-  /** The lift that just became a best, so its row turns yellow until the next one is typed. */
-  const [newBest, setNewBest] = useState<string | null>(null)
   const saving = useRef(false)
   const weightRef = useRef<HTMLInputElement>(null)
   const repsRef = useRef<HTMLInputElement>(null)
@@ -43,10 +42,6 @@ export function Log({ library, picked, setPicked }: Props) {
   const exerciseId = picked ?? library.recentIds[0] ?? null
   const best = exerciseId ? bestLift(library.liftsByExercise.get(exerciseId) ?? []) : undefined
 
-  const rising = best !== undefined && best.id === newBest
-  let caption = 'Pick from the list or add your own'
-  if (best) caption = `Best ${formatLift(best)}, ${formatDay(best.performed_on)}`
-  else if (exerciseId) caption = 'No lifts yet'
 
   function pick(id: string) {
     // iOS only raises the keypad if focus moves inside the tap itself, so close the sheet synchronously.
@@ -83,15 +78,14 @@ export function Log({ library, picked, setPicked }: Props) {
     saving.current = true
     try {
       const lift = await addLift({ exercise_id: exerciseId, ...parsed.value })
-      if (!best || beats(lift, best)) setNewBest(lift.id)
       setPicked(exerciseId)
       setDraft(emptyDraft)
       setProblem(null)
       // Drops the keypad so the confirmation and Undo are in view.
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
       show({
-        title: `${library.nameOf(exerciseId)}, ${formatLift(lift)}`,
-        detail: best && beats(lift, best) ? `Saved. New best, up from ${formatLift(best)}.` : 'Saved.',
+        title: `Saved ${formatLift(lift)}`,
+        newBest: best !== undefined && beats(lift, best),
         onUndo: () => void undo(lift.id, draft),
       })
       void requestSync()
@@ -117,7 +111,6 @@ export function Log({ library, picked, setPicked }: Props) {
 
   return (
     <>
-      <Header title="Log" />
       <form
         noValidate
         onSubmit={(event) => {
@@ -125,37 +118,36 @@ export function Log({ library, picked, setPicked }: Props) {
           void save()
         }}
       >
+        <Header title="Log">
+          <button type="submit" className={primaryButton}>
+            Save
+          </button>
+        </Header>
         <LiftFields
           draft={draft}
           onChange={(next) => {
             setDraft(next)
             setProblem(null)
-            setNewBest(null)
           }}
           problem={problem}
           weightRef={weightRef}
           repsRef={repsRef}
-          action="Save"
         >
-          <button
-            type="button"
-            onClick={() => setPickerOpen(true)}
-            className={`relative flex min-h-16 w-full items-center gap-3 py-2.5 pr-3 pl-4 text-left -outline-offset-3 active:bg-pressed ${rising ? 'text-on-accent' : ''}`}
-          >
-            {rising && <span key={best.id} aria-hidden="true" className="record-fill absolute inset-0 bg-accent" />}
-            <span className="relative min-w-0 flex-1">
-              <span className="block text-lg leading-tight font-bold tracking-tight wrap-break-word">
-                {exerciseId ? library.nameOf(exerciseId) : 'Choose exercise'}
-              </span>{' '}
-              <span className={`mt-0.5 block tabular-nums ${rising ? 'text-on-accent-muted' : 'text-muted'}`}>{caption}</span>
-            </span>
-            <span className={`relative ${rising ? '' : 'text-muted'}`}>
+          <button type="button" onClick={() => setPickerOpen(true)} className={`flex items-center justify-between gap-3 ${rowButton}`}>
+            Exercise{' '}
+            <span className="flex min-w-0 items-center gap-1 text-right text-muted">
+              <span className="min-w-0 wrap-break-word">{exerciseId ? library.nameOf(exerciseId) : 'Choose'}</span>
               <ChevronRight />
             </span>
           </button>
         </LiftFields>
       </form>
 
+      {exerciseId && (
+        <p className="px-3.5 pt-2 text-sm text-muted tabular-nums">
+          {best ? `Best ${formatLift(best)}, ${formatDay(best.performed_on)}` : 'No lifts yet'}
+        </p>
+      )}
       <p role="alert" className="font-medium text-danger not-empty:mt-3">
         {failure}
       </p>

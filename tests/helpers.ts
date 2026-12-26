@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 
 export async function pickExercise(page: Page, name: string) {
-  await page.getByRole('button', { name: /^(Choose exercise|.*(Best|No lifts yet))/ }).click()
+  await page.getByRole('button', { name: /^Exercise/ }).click()
   const sheet = page.getByRole('dialog', { name: 'Exercise' })
   await sheet.getByRole('searchbox').fill(name)
   await sheet.getByRole('button', { name, exact: true }).click()
