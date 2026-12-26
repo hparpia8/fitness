@@ -101,8 +101,8 @@ export function LiftFields({ draft, onChange, problem, weightRef, repsRef, actio
 function NumberCell({ label, id, ...input }: { label: string } & ComponentProps<'input'>) {
   const invalid = input['aria-invalid'] === true
   return (
-    <div className="relative h-36">
-      <label htmlFor={id} className={`absolute top-3 left-4 text-sm font-medium ${invalid ? 'text-danger' : 'text-muted'}`}>
+    <div className="relative h-22">
+      <label htmlFor={id} className={`absolute top-2.5 left-4 text-sm font-medium ${invalid ? 'text-danger' : 'text-muted'}`}>
         {label}
       </label>
       <input
@@ -111,7 +111,7 @@ function NumberCell({ label, id, ...input }: { label: string } & ComponentProps<
         type="text"
         autoComplete="off"
         placeholder="0"
-        className={`entry-size absolute inset-0 size-full rounded-card bg-transparent px-4 pt-7 font-bold tracking-tight tabular-nums -outline-offset-6 placeholder:font-semibold placeholder:text-field ${invalid ? 'outline-3 outline-danger' : ''}`}
+        className={`entry-size absolute inset-0 size-full rounded-card bg-transparent px-4 pt-6 font-bold tracking-tight tabular-nums -outline-offset-4 focus-visible:outline-2 placeholder:font-semibold placeholder:text-field ${invalid ? 'outline-2 outline-danger' : ''}`}
       />
     </div>
   )

@@ -50,7 +50,7 @@ Install first: open the address in Safari, **Share > Add to Home Screen**. Safar
 - [ ] Drag a sheet down: it follows your finger and closes
 - [ ] Swipe back from an exercise's history
 - [ ] Airplane mode, force quit, reopen, log a lift, force quit, reopen: it's still there
-- [ ] Turn airplane mode off: the cloud icon shows it's backed up
+- [ ] Turn airplane mode off: the word Offline goes away, and Profile says "Backed up"
 - [ ] Settings > Display > Text Size at the largest: still usable
 - [ ] Dark mode
 - [ ] VoiceOver reads the confirmation and Undo after a save

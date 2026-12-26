@@ -20,7 +20,7 @@ import { Notice } from '../ui/Notice'
 import { useNotice } from '../ui/useNotice'
 import { ExercisePicker } from './ExercisePicker'
 
-export function Log({ library, onOpenBackup }: { library: Library; onOpenBackup: () => void }) {
+export function Log({ library }: { library: Library }) {
   const [picked, setPicked] = useState<string | null>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [draft, setDraft] = useState<Draft>(emptyDraft)
@@ -111,7 +111,7 @@ export function Log({ library, onOpenBackup }: { library: Library; onOpenBackup:
 
   return (
     <>
-      <Header title="Log" onOpenBackup={onOpenBackup} />
+      <Header title="Log" />
       <form
         noValidate
         onSubmit={(event) => {
@@ -134,11 +134,11 @@ export function Log({ library, onOpenBackup }: { library: Library; onOpenBackup:
           <button
             type="button"
             onClick={() => setPickerOpen(true)}
-            className={`relative flex min-h-19 w-full items-center gap-3 py-3 pr-3 pl-4 text-left -outline-offset-3 active:bg-pressed ${rising ? 'text-on-accent' : ''}`}
+            className={`relative flex min-h-16 w-full items-center gap-3 py-2.5 pr-3 pl-4 text-left -outline-offset-3 active:bg-pressed ${rising ? 'text-on-accent' : ''}`}
           >
             {rising && <span key={best.id} aria-hidden="true" className="record-fill absolute inset-0 bg-accent" />}
             <span className="relative min-w-0 flex-1">
-              <span className="block text-xl leading-tight font-bold tracking-tight wrap-break-word">
+              <span className="block text-lg leading-tight font-bold tracking-tight wrap-break-word">
                 {exerciseId ? library.nameOf(exerciseId) : 'Choose exercise'}
               </span>{' '}
               <span className={`mt-0.5 block tabular-nums ${rising ? 'text-on-accent-muted' : 'text-muted'}`}>{caption}</span>

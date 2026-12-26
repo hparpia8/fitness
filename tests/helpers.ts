@@ -18,4 +18,4 @@ export async function logLift(page: Page, weight: string, reps: string, exercise
 }
 
 export const openRecords = (page: Page) => page.getByRole('link', { name: 'Records', exact: true }).last().click()
-export const openLog = (page: Page) => page.getByRole('link', { name: 'Log', exact: true }).click()
+export const openLog = (page: Page) => page.getByRole('link', { name: 'Log', exact: true }).last().click()

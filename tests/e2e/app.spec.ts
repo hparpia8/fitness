@@ -111,6 +111,7 @@ test('keeps a half-typed lift while Records is open', async ({ page }) => {
   await pickExercise(page, 'Leg Press')
   await weight(page).fill('400')
   await openRecords(page)
+  await expect(page.getByRole('heading', { name: 'Records' })).toBeFocused()
   await openLog(page)
   await expect(weight(page)).toHaveValue('400')
 })
@@ -144,7 +145,7 @@ test('works from a cold start with no network', async ({ context, browserName })
   const cold = await context.newPage()
   await cold.goto(server.url)
   if (browserName === 'chromium') {
-    await expect(cold.getByRole('button', { name: 'Offline. Backup and export' })).toBeVisible()
+    await expect(cold.getByRole('link', { name: 'Offline. Backup and export' })).toBeVisible()
   }
   await logLift(cold, '405', '1', 'Deadlift')
   await cold.reload()
@@ -170,7 +171,7 @@ test('exports every lift as JSON', async ({ page }) => {
   await page.evaluate(() => {
     navigator.canShare = () => false
   })
-  await page.getByRole('button', { name: 'Backup and export' }).click()
+  await page.getByRole('link', { name: 'Backup and export' }).click()
   await expect(page.getByText('Sync isn’t set up')).toBeVisible()
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export lifts' }).click()
@@ -220,7 +221,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await check('Edit')
     await page.keyboard.press('Escape')
     await openLog(page)
-    await page.getByRole('button', { name: 'Backup and export' }).click()
+    await page.getByRole('link', { name: 'Backup and export' }).click()
     await check('Backup')
   })
 }

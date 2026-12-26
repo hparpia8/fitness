@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode, type SubmitEvent } from 'react'
+import { useState, type ComponentProps, type ReactNode, type SubmitEvent } from 'react'
 import {
   cancelCode,
   confirmCode,
@@ -11,6 +11,7 @@ import {
   type AuthResult,
 } from '../sync/auth'
 import { useAccount } from '../sync/useAccount'
+import { PageTitle } from '../ui/PageTitle'
 import { primaryButton, secondaryButton, textButton } from '../ui/styles'
 
 type Step = 'sign-in' | 'create' | 'forgot'
@@ -71,8 +72,8 @@ export function SignedOut() {
     }
     return (
       <section role="alert">
-        <p className="font-semibold">This phone’s lifts came from another account</p>
-        <p className="mt-0.5 mb-3 text-muted">Copy them into the account you just signed in to?</p>
+        <PageTitle>This phone’s lifts came from another account</PageTitle>
+        <p className="mt-1 mb-4 text-muted">Copy them into the account you just signed in to?</p>
         <div className="grid gap-3">
           <button type="button" className={secondaryButton} onClick={() => answer(true)}>
             Copy lifts and sign in
@@ -232,12 +233,6 @@ interface AuthFormProps {
 function AuthForm({ title, intro, action, children, onSubmit, links }: AuthFormProps) {
   const [answer, setAnswer] = useState<Answer>({})
   const [busy, setBusy] = useState(false)
-  const heading = useRef<HTMLHeadingElement>(null)
-
-  // Moving between steps replaces the form, so take focus along. Not on first show: the sheet has it.
-  useEffect(() => {
-    if (document.activeElement === document.body) heading.current?.focus()
-  }, [])
 
   async function run(work: () => Answer | Promise<Answer>) {
     setAnswer({})
@@ -255,10 +250,8 @@ function AuthForm({ title, intro, action, children, onSubmit, links }: AuthFormP
         void run(() => onSubmit(form))
       }}
     >
-      <h3 ref={heading} tabIndex={-1} className="text-2xl font-bold tracking-tight">
-        {title}
-      </h3>
-      <p className="mt-0.5 mb-4 wrap-break-word text-muted">{intro}</p>
+      <PageTitle>{title}</PageTitle>
+      <p className="mt-1 mb-4 wrap-break-word text-muted">{intro}</p>
       <div className="grid gap-4">{children}</div>
       <p role="alert" className="font-medium text-danger not-empty:mt-3">
         {answer.problem}

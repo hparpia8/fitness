@@ -6,6 +6,7 @@ import { requestSync } from '../sync/sync'
 import { ChevronLeft, ChevronRight } from '../ui/icons'
 import { emsWide, LiftNumber } from '../ui/LiftNumber'
 import { Notice } from '../ui/Notice'
+import { backLink } from '../ui/styles'
 import { useNotice } from '../ui/useNotice'
 import { EditSheet } from './EditSheet'
 
@@ -31,11 +32,11 @@ export function History({ library, exerciseId }: { library: Library; exerciseId:
 
   return (
     <>
-      <a href="#/records" className="press -ml-1.5 inline-flex min-h-14 items-center gap-0.5 pr-3 font-semibold">
+      <a href="#/records" className={backLink}>
         <ChevronLeft />
         Records
       </a>
-      <h1 tabIndex={-1} className="text-3xl leading-tight font-bold tracking-tight wrap-break-word">
+      <h1 tabIndex={-1} className="text-[min(1.875rem,12vw)] leading-tight font-bold tracking-tight wrap-break-word">
         {library.nameOf(exerciseId)}
       </h1>
       {best && (
@@ -68,7 +69,7 @@ export function History({ library, exerciseId }: { library: Library; exerciseId:
               >
                 <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <span className="sr-only">{formatLift(lift)} </span>
-                  <span className="text-2xl">
+                  <span className="text-[min(1.5rem,10vw)]">
                     <LiftNumber {...lift} />
                   </span>
                   <span className="text-muted">{formatDay(lift.performed_on)}</span>
@@ -87,7 +88,7 @@ export function History({ library, exerciseId }: { library: Library; exerciseId:
         {failure}
       </p>
       {/* Kept above the tab bar so Undo is in reach however long the list is. */}
-      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5rem)] mt-3 rounded-card shadow-lg empty:hidden">
+      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] mt-3 rounded-card shadow-lg empty:hidden">
         <Notice notice={notice} />
       </div>
 

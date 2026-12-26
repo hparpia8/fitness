@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { checkAccessibility } from '../accessibility'
-import { logLift, openRecords } from '../helpers'
+import { logLift, openLog, openRecords } from '../helpers'
 
 const URL = 'http://127.0.0.1:54321'
 const KEY = 'sb_publishable_local'
@@ -33,7 +33,7 @@ async function newPhone(browser: Browser) {
 
 /** A new phone offers sign-up first. One that had an account goes straight to signing in. */
 async function openSignIn(page: Page) {
-  await page.getByRole('button', { name: /^Sign (up|in) to back up$/ }).first().click()
+  await page.getByRole('link', { name: /^Sign (up|in) to back up$/ }).click()
   const existing = page.getByRole('button', { name: 'I already have an account' })
   await expect(existing.or(page.getByRole('button', { name: 'Forgot password' }))).toBeVisible()
   if (await existing.isVisible()) await existing.click()
@@ -46,8 +46,6 @@ async function signIn(page: Page, email: string, password = PASSWORD) {
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
 }
 
-const closeBackup = (page: Page) =>
-  page.getByRole('dialog', { name: 'Account' }).getByRole('button', { name: 'Close' }).click()
 
 test('lifts logged before sign-in and while offline reach a second device', async ({ browser }) => {
   const user = await createUser()
@@ -55,7 +53,7 @@ test('lifts logged before sign-in and while offline reach a second device', asyn
   await logLift(first, '225', '5', 'Bench Press')
   await signIn(first, user.email)
   await expect(first.getByText(/^Backed up at/)).toBeVisible()
-  await closeBackup(first)
+  await openLog(first)
 
   await context.setOffline(true)
   await first.getByRole('button', { name: /^Bench Press/ }).click()
@@ -63,7 +61,7 @@ test('lifts logged before sign-in and while offline reach a second device', asyn
   await first.getByRole('button', { name: /^Add/ }).click()
   await expect(first.getByRole('textbox', { name: 'Weight (lb)' })).toBeFocused()
   await logLift(first, '155', '5')
-  await first.getByRole('button', { name: /^Offline/ }).click()
+  await first.getByRole('link', { name: /^Offline/ }).click()
   await expect(first.getByText('Offline. 2 changes will upload when you’re back.')).toBeVisible()
   await context.setOffline(false)
   await expect(first.getByText(/^Backed up at/)).toBeVisible()
@@ -71,7 +69,7 @@ test('lifts logged before sign-in and while offline reach a second device', asyn
   const { page: second } = await newPhone(browser)
   await signIn(second, user.email)
   await expect(second.getByText(/^Backed up at/)).toBeVisible()
-  await closeBackup(second)
+  await openLog(second)
   await openRecords(second)
   await expect(second.getByRole('link', { name: /Bench Press Today 225 lb × 5/ })).toBeVisible()
   await expect(second.getByRole('link', { name: /Zercher Squat Today 155 lb × 5/ })).toBeVisible()
@@ -85,7 +83,7 @@ test('lifts logged before sign-in and while offline reach a second device', asyn
     .poll(async () => (await api.from('lifts').select('id').not('deleted_at', 'is', null)).data?.length)
     .toBe(1)
   await first.getByRole('button', { name: 'Sync now' }).click()
-  await closeBackup(first)
+  await openLog(first)
   await openRecords(first)
   await expect(first.getByRole('link', { name: /Zercher Squat/ })).toBeVisible()
   await expect(first.getByRole('link', { name: /Bench Press/ })).toBeHidden()
@@ -105,8 +103,9 @@ test('stays signed in offline after a cold start with an expired session', async
   })
   await context.setOffline(true)
   await page.reload()
+  await openLog(page)
   await logLift(page, '315', '2', 'Deadlift')
-  await page.getByRole('button', { name: /^Offline/ }).click()
+  await page.getByRole('link', { name: /^Offline/ }).click()
   await expect(page.getByText(user.email)).toBeVisible()
   await context.setOffline(false)
   await expect(page.getByText(/^Backed up at/)).toBeVisible()
@@ -120,12 +119,14 @@ test('explains a wrong password, and signing out keeps the lifts', async ({ brow
   await page.getByLabel('Password').fill(PASSWORD)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(page.getByText(/^Backed up at/)).toBeVisible()
-  await closeBackup(page)
+  await openLog(page)
   await logLift(page, '225', '5', 'Bench Press')
-  await page.getByRole('button', { name: /^Backed up/ }).click()
-  await page.getByRole('button', { name: 'Sign out' }).click()
+  await page.getByRole('link', { name: 'Profile' }).click()
+  await expect(page.getByRole('heading', { name: 'Profile' })).toBeFocused()
+  await expect(page.getByText(user.email)).toBeVisible()
+  await page.getByRole('button', { name: 'Log out' }).click()
   await expect(page.getByLabel('Email')).toBeVisible()
-  await closeBackup(page)
+  await openLog(page)
   await expect(page.getByRole('button', { name: /Bench Press Best 225/ })).toBeVisible()
 
   // A different account is asked about first, then gets a copy.
@@ -213,8 +214,8 @@ test('waits for the code even if iOS closed the app, and a stranger’s password
   const { page } = await newPhone(browser)
   await startAccount(page, email)
   await expect(page.getByRole('heading', { name: 'Enter your code' })).toBeVisible()
-  await page.reload()
-  await page.getByRole('button', { name: 'Enter your emailed code' }).first().click()
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Enter code from your email' }).click()
   await page.getByRole('textbox', { name: 'Code' }).fill(await emailedCode(email, 2))
   // The password was only in memory, so it is asked for again.
   await page.getByLabel('Password').fill(PASSWORD)
@@ -277,14 +278,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.getByRole('button', { name: 'Forgot password' }).click()
     await checkAccessibility(page, 'Reset password')
     await page.getByRole('button', { name: 'Back to sign in' }).click()
-    await closeBackup(page)
+    await openLog(page)
     await startAccount(page, newEmail(), 'short')
     await checkAccessibility(page, 'Create account, problem')
     await page.getByLabel('Password').fill(PASSWORD)
     await page.getByRole('button', { name: 'Continue' }).click()
     await expect(page.getByRole('textbox', { name: 'Code' })).toBeVisible()
-    await page.reload()
-    await page.getByRole('button', { name: 'Enter your emailed code' }).first().click()
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Enter code from your email' }).click()
     await checkAccessibility(page, 'Enter code')
   })
 }
@@ -314,7 +315,7 @@ test('with email confirmation off, signs in at once, and says when it cannot sen
   await page.getByRole('button', { name: 'Email me a code' }).click()
   await expect(page.getByText('This app can’t send emails yet')).toBeVisible()
   await page.getByRole('button', { name: 'Back to sign in' }).click()
-  await closeBackup(page)
+  await openLog(page)
 
   await logLift(page, '225', '5', 'Bench Press')
   await startAccount(page, email)

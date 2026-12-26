@@ -1,11 +1,11 @@
 import { useSyncExternalStore } from 'react'
 
-export type Route = { screen: 'log' } | { screen: 'records' } | { screen: 'history'; exerciseId: string }
+export type Route = { screen: 'log' } | { screen: 'records' } | { screen: 'profile' } | { screen: 'history'; exerciseId: string }
 
 export function parseRoute(hash: string): Route {
   const [screen, id] = hash.replace(/^#\/?/, '').split('/')
   if (screen === 'records') return id ? { screen: 'history', exerciseId: decodeURIComponent(id) } : { screen: 'records' }
-  return { screen: 'log' }
+  return { screen: screen === 'profile' ? 'profile' : 'log' }
 }
 
 export const historyHref = (exerciseId: string) => `#/records/${encodeURIComponent(exerciseId)}`

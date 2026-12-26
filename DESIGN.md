@@ -22,9 +22,14 @@ colors:
   field-dark: "#7d7a70"
   danger-dark: "#ff9289"
 typography:
-  number:
+  best:
     fontFamily: "system-ui, -apple-system, sans-serif"
     fontSize: "min(4.5rem, the width it has)"
+    fontWeight: 700
+    letterSpacing: "-0.025em"
+    fontFeature: "tnum"
+  entry:
+    fontSize: "min(2.5rem, the width it has)"
     fontWeight: 700
     letterSpacing: "-0.025em"
     fontFeature: "tnum"
@@ -49,7 +54,7 @@ components:
   entry-card:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    typography: "{typography.number}"
+    typography: "{typography.entry}"
     rounded: "{rounded.card}"
   button-primary:
     backgroundColor: "{colors.accent}"
@@ -59,14 +64,14 @@ components:
   best-block:
     backgroundColor: "{colors.accent}"
     textColor: "{colors.on-accent}"
-    typography: "{typography.number}"
+    typography: "{typography.best}"
     rounded: "{rounded.card}"
 ---
 
 # Design System: PR
 
 ## Overview
-**Creative North Star: "The lift is the loudest thing."** On Log that is the lift being typed. On an exercise's page it is the best one. Structure is what an iPhone user already knows: one grouped card, a list, a tab bar. The character comes from very large numbers and one yellow.
+**Creative North Star: "The lift is the loudest thing."** On an exercise's page that is the best one, as large as fits. On Log the lift being typed leads, but the card stays compact so the screen is calm. Structure is what an iPhone user already knows: one grouped card, a list, a tab bar. The character comes from bold numbers and one yellow.
 
 A lift is always written the same way, `225 lb × 5`, with the unit small and never touching the digits.
 
@@ -94,13 +99,14 @@ Cards and buttons 16px, sheets 20px on the top corners. Text buttons are pills. 
 - **Entry card:** one card is one lift: exercise, weight and reps, date. Save sits under it. Log and Edit share it.
 - **Records list:** A to Z, one row per exercise, numbers right-aligned.
 - **Best block:** heads an exercise's page. It is only for reading; nothing on it is tappable.
-- **Sheet:** for choosing an exercise, editing and backup. Nearly full height, so the keypad never covers its fields. Drag the header, tap outside, tap Close or press Escape to dismiss.
-- **Tab bar:** outlined icons, filled for the current tab.
+- **Sheet:** for choosing an exercise and editing. Nearly full height, so the keypad never covers its fields. Drag the header, tap outside, tap Close or press Escape to dismiss.
+- **Tab bar:** a translucent capsule floating above the home indicator, as wide as its two tabs. The current tab has a filled icon and a soft neutral highlight, which slides across on a change.
 - **Notice:** what happened, then Undo. Leaves after 10 seconds.
-- **Account forms:** one step at a time in the backup sheet, one filled button each, other routes as text buttons below it.
-- **Account button:** says Sign up until there's an account, or Sign in after signing out. Then a cloud, with a word only when something needs attention: Offline, Enter code, Not synced.
+- **Profile:** a page opened from the header, not a tab. The email and backup status, then Sync now and Export, then Log out. Without an account the same page is the sign-up form.
+- **Account forms:** one step at a time, one filled button each, other routes as text buttons below it.
+- **Account button:** says Sign up until there's an account, or Sign in after logging out. Then the account's initial, with a word only when something needs attention: Offline, Enter code, Not synced.
 
-**Motion:** 180ms for a press, 340ms for a sheet, on one curve with no bounce. The one big moment is a new best: yellow fills the exercise row from the left in 620ms and stays until the next lift is typed. A sheet can be caught mid-flight and a flick carries through. Reduced motion swaps movement for fades.
+**Motion:** 180ms for a press, 340ms for a sheet or the tab highlight, on one curve with no bounce. The one big moment is a new best: yellow fills the exercise row from the left in 620ms and stays until the next lift is typed. A sheet can be caught mid-flight and a flick carries through. Reduced motion swaps movement for fades.
 
 ## Do's and Don'ts
 - **Do** keep one filled button per screen.

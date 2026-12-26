@@ -12,7 +12,7 @@ interface Row {
   best: Lift
 }
 
-export function Records({ library, onOpenBackup }: { library: Library; onOpenBackup: () => void }) {
+export function Records({ library }: { library: Library }) {
   const rows = [...library.liftsByExercise]
     .flatMap(([id, lifts]): Row[] => {
       const best = bestLift(lifts)
@@ -22,7 +22,7 @@ export function Records({ library, onOpenBackup }: { library: Library; onOpenBac
 
   return (
     <>
-      <Header title="Records" onOpenBackup={onOpenBackup} />
+      <Header title="Records" />
       {rows.length > 0 ? (
         <ul className="divide-y divide-line overflow-hidden rounded-card bg-surface">
           {rows.map(({ id, name, best }) => (
@@ -40,7 +40,7 @@ export function Records({ library, onOpenBackup }: { library: Library; onOpenBac
                     <span className="block leading-snug font-semibold wrap-break-word">{name}</span>
                     <span className="block text-sm text-muted">{formatDay(best.performed_on)}</span>
                   </span>
-                  <span className="text-[1.75rem]">
+                  <span className="text-[min(1.75rem,10vw)]">
                     <LiftNumber {...best} />
                   </span>
                 </span>
