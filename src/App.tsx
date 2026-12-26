@@ -67,8 +67,8 @@ export function App() {
         <UpdatePrompt />
         <nav aria-label="Main" className="tab-bar">
           <div className="mx-auto grid max-w-[34rem] grid-cols-2">
-            <Tab href="#/log" label="Log" icon={<LogIcon />} current={route.screen === 'log'} />
-            <Tab href="#/records" label="Records" icon={<RecordsIcon />} current={route.screen !== 'log'} />
+            <Tab href="#/log" label="Log" icon={<LogIcon filled={route.screen === 'log'} />} current={route.screen === 'log'} />
+            <Tab href="#/records" label="Records" icon={<RecordsIcon filled={route.screen !== 'log'} />} current={route.screen !== 'log'} />
           </div>
         </nav>
       </div>
@@ -82,11 +82,9 @@ function Tab({ href, label, icon, current }: { href: string; label: string; icon
     <a
       href={href}
       aria-current={current ? 'page' : undefined}
-      className={`flex min-h-14 flex-col items-center justify-center gap-1 pt-1.5 text-xs font-semibold -outline-offset-3 ${current ? 'text-ink' : 'text-muted'}`}
+      className={`flex min-h-14 flex-col items-center justify-center gap-0.5 pt-1 text-xs font-semibold -outline-offset-3 ${current ? 'text-ink' : 'text-muted'}`}
     >
-      <span className={`flex h-8 w-16 items-center justify-center rounded-full transition-colors ${current ? 'bg-accent text-on-accent' : ''}`}>
-        {icon}
-      </span>
+      {icon}
       {label}
     </a>
   )

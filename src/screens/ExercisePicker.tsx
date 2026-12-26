@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { Library } from '../data/library'
 import { cleanName, findByName, MAX_NAME_LENGTH, searchExercises, type Exercise } from '../domain/exercises'
-import { PlusIcon } from '../ui/icons'
+import { PlusIcon, SearchIcon } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
 
 interface Props {
@@ -65,22 +65,27 @@ export function ExercisePicker({ open, library, onClose, onPick, onCreate }: Pro
           else if (canCreate) void create()
         }}
       >
-        <input
-          type="search"
-          aria-label="Search or add an exercise"
-          placeholder="Search or add"
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="words"
-          enterKeyHint="go"
-          maxLength={MAX_NAME_LENGTH}
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value)
-            list.current?.scrollTo(0, 0)
-          }}
-          className="min-h-12 w-full rounded-card border border-field bg-surface px-4"
-        />
+        <span className="relative block">
+          <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-muted">
+            <SearchIcon />
+          </span>
+          <input
+            type="search"
+            aria-label="Search or add an exercise"
+            placeholder="Search or add"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="words"
+            enterKeyHint="go"
+            maxLength={MAX_NAME_LENGTH}
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value)
+              list.current?.scrollTo(0, 0)
+            }}
+            className="min-h-12 w-full rounded-card border border-field bg-surface pr-4 pl-11"
+          />
+        </span>
       </form>
       <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
         {failed && (
@@ -111,9 +116,9 @@ function Group({ title, exercises, onPick }: { title: string; exercises: Exercis
   return (
     <section className="pb-6">
       <h3 className="px-1 pb-1.5 text-sm font-medium text-muted">{title}</h3>
-      <ul className="overflow-hidden rounded-card bg-surface">
+      <ul className="divide-y divide-line overflow-hidden rounded-card bg-surface">
         {exercises.map((exercise) => (
-          <li key={exercise.id} className="border-line not-first:border-t">
+          <li key={exercise.id}>
             <button
               type="button"
               onClick={() => onPick(exercise.id)}

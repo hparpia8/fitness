@@ -58,7 +58,7 @@ test('explains what is missing and puts focus there', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Exercise' })).toBeHidden()
   await pickExercise(page, 'Dip')
   await save(page).click()
-  await expect(page.getByRole('alert').filter({ hasText: 'Use 0 for bodyweight' })).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'For bodyweight, type 0' })).toBeVisible()
   await weight(page).fill('0')
   await save(page).click()
   await expect(reps(page)).toBeFocused()

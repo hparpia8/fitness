@@ -1,12 +1,11 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { restoreLift } from '../data/db'
 import type { Library } from '../data/library'
 import { bestLift, formatDay, formatLift, newestFirst, type Lift } from '../domain/lifts'
 import { requestSync } from '../sync/sync'
 import { ChevronLeft, ChevronRight } from '../ui/icons'
-import { LiftNumber, RecordFace } from '../ui/LiftNumber'
+import { emsWide, LiftNumber } from '../ui/LiftNumber'
 import { Notice } from '../ui/Notice'
-import { recordPanel, textButton } from '../ui/styles'
 import { useNotice } from '../ui/useNotice'
 import { EditSheet } from './EditSheet'
 
@@ -32,53 +31,49 @@ export function History({ library, exerciseId }: { library: Library; exerciseId:
 
   return (
     <>
-      <a
-        href="#/records"
-        className={`mt-1 inline-flex items-center gap-0.5 pl-2 ${textButton}`}
-      >
+      <a href="#/records" className="press -ml-1.5 inline-flex min-h-14 items-center gap-0.5 pr-3 font-semibold">
         <ChevronLeft />
         Records
       </a>
-      <h1 tabIndex={-1} className={best ? `my-3 ${recordPanel}` : 'mt-4 text-3xl font-bold tracking-tight wrap-break-word'}>
-        {best ? (
-          <>
-            <span className="sr-only">{library.nameOf(exerciseId)}</span>
-            <span aria-hidden="true">
-              <RecordFace
-                name={library.nameOf(exerciseId)}
-                caption={`Best, ${formatDay(best.performed_on)}`}
-                lift={best}
-                chevron={false}
-              />
-            </span>
-          </>
-        ) : (
-          library.nameOf(exerciseId)
-        )}
+      <h1 tabIndex={-1} className="text-3xl leading-tight font-bold tracking-tight wrap-break-word">
+        {library.nameOf(exerciseId)}
       </h1>
+      {best && (
+        <div className="mt-3 mb-4 rounded-card bg-accent p-4 text-on-accent">
+          <p className="flex justify-between gap-3 font-semibold">
+            <span>Best</span> <span className="font-medium text-on-accent-muted">{formatDay(best.performed_on)}</span>
+          </p>
+          <p className="@container mt-2">
+            <span className="sr-only">{formatLift(best)}</span>
+            <span className="fit-width block leading-none" style={{ '--ems': emsWide(best) } as CSSProperties}>
+              <LiftNumber {...best} />
+            </span>
+          </p>
+        </div>
+      )}
 
       {lifts.length === 0 ? (
         <p className="py-10 text-center text-muted">No lifts here. Log one and it shows up in this list.</p>
       ) : (
-        <ul className="overflow-hidden rounded-card bg-surface">
+        <ul className="divide-y divide-line overflow-hidden rounded-card bg-surface">
           {lifts.map((lift) => (
-            <li key={lift.id} className="border-line not-first:border-t">
+            <li key={lift.id}>
               <button
                 type="button"
                 onClick={() => {
                   setEditing(lift)
                   setOpen(true)
                 }}
-                className="flex min-h-19 w-full items-center gap-2 py-3 pr-3 pl-4 text-left -outline-offset-3 transition-colors active:bg-pressed"
+                className="flex min-h-15 w-full items-center gap-2 py-3 pr-3 pl-4 text-left -outline-offset-3 transition-colors active:bg-pressed"
               >
-                <span className="min-w-0 flex-1">
+                <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <span className="sr-only">{formatLift(lift)} </span>
-                  <span className="block text-3xl">
+                  <span className="text-2xl">
                     <LiftNumber {...lift} />
                   </span>
-                  <span className="mt-1 block text-sm text-muted">{formatDay(lift.performed_on)}</span>
+                  <span className="text-muted">{formatDay(lift.performed_on)}</span>
                 </span>
-                {lift === best && <span className="rounded-full bg-accent px-3 py-1 text-sm font-bold text-on-accent">Best</span>}
+                {lift === best && <span className="rounded-full bg-accent px-2.5 py-0.5 text-sm font-semibold text-on-accent">Best</span>}
                 <span className="text-muted">
                   <ChevronRight />
                 </span>

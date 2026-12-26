@@ -14,10 +14,9 @@ import {
 } from '../domain/lifts'
 import { requestSync } from '../sync/sync'
 import { Header } from '../ui/Header'
+import { ChevronRight } from '../ui/icons'
 import { LiftFields } from '../ui/LiftFields'
-import { RecordFace } from '../ui/LiftNumber'
 import { Notice } from '../ui/Notice'
-import { recordPanel } from '../ui/styles'
 import { useNotice } from '../ui/useNotice'
 import { ExercisePicker } from './ExercisePicker'
 
@@ -28,7 +27,7 @@ export function Log({ library, onOpenBackup }: { library: Library; onOpenBackup:
   const [problem, setProblem] = useState<{ field: DraftField; message: string } | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
   const { notice, show, clear } = useNotice()
-  /** The lift that just became a best, so only that change is animated. */
+  /** The lift that just became a best, so its row turns yellow until the next one is typed. */
   const [newBest, setNewBest] = useState<string | null>(null)
   const saving = useRef(false)
   const weightRef = useRef<HTMLInputElement>(null)
@@ -39,6 +38,9 @@ export function Log({ library, onOpenBackup }: { library: Library; onOpenBackup:
   const best = exerciseId ? bestLift(library.liftsByExercise.get(exerciseId) ?? []) : undefined
 
   const rising = best !== undefined && best.id === newBest
+  let caption = 'Pick from the list or add your own'
+  if (best) caption = `Best ${formatLift(best)}, ${formatDay(best.performed_on)}`
+  else if (exerciseId) caption = 'No lifts yet'
 
   function pick(id: string) {
     // iOS only raises the keypad if focus moves inside the tap itself, so close the sheet synchronously.
@@ -117,50 +119,35 @@ export function Log({ library, onOpenBackup }: { library: Library; onOpenBackup:
           void save()
         }}
       >
-        <button
-          type="button"
-          onClick={() => setPickerOpen(true)}
-          className={`press ${recordPanel}`}
+        <LiftFields
+          draft={draft}
+          onChange={(next) => {
+            setDraft(next)
+            setProblem(null)
+            setNewBest(null)
+          }}
+          problem={problem}
+          weightRef={weightRef}
+          repsRef={repsRef}
+          action="Save"
         >
-          {rising && (
-            <span key={best.id} aria-hidden="true" className="absolute inset-0 bg-ink">
-              <span className="record-fill block size-full bg-accent" />
+          <button
+            type="button"
+            onClick={() => setPickerOpen(true)}
+            className={`relative flex min-h-19 w-full items-center gap-3 py-3 pr-3 pl-4 text-left -outline-offset-3 active:bg-pressed ${rising ? 'text-on-accent' : ''}`}
+          >
+            {rising && <span key={best.id} aria-hidden="true" className="record-fill absolute inset-0 bg-accent" />}
+            <span className="relative min-w-0 flex-1">
+              <span className="block text-xl leading-tight font-bold tracking-tight wrap-break-word">
+                {exerciseId ? library.nameOf(exerciseId) : 'Choose exercise'}
+              </span>{' '}
+              <span className={`mt-0.5 block tabular-nums ${rising ? 'text-on-accent-muted' : 'text-muted'}`}>{caption}</span>
             </span>
-          )}
-          {best && (
-            <span className="sr-only">
-              {library.nameOf(best.exercise_id)} Best {formatLift(best)}, {formatDay(best.performed_on)}
+            <span className={`relative ${rising ? '' : 'text-muted'}`}>
+              <ChevronRight />
             </span>
-          )}
-          <span key={best?.id} aria-hidden={best !== undefined}>
-            <RecordFace
-              name={exerciseId ? library.nameOf(exerciseId) : 'Choose exercise'}
-              caption={
-                best
-                  ? `Best, ${formatDay(best.performed_on)}`
-                  : exerciseId
-                    ? 'No lifts yet'
-                    : 'Pick from the list or add your own'
-              }
-              lift={best}
-              numberClass={rising ? 'record-rise' : ''}
-            />
-          </span>
-        </button>
-
-        <div className="mt-3">
-          <LiftFields
-            draft={draft}
-            onChange={(next) => {
-              setDraft(next)
-              setProblem(null)
-            }}
-            problem={problem}
-            weightRef={weightRef}
-            repsRef={repsRef}
-            action="Save"
-          />
-        </div>
+          </button>
+        </LiftFields>
       </form>
 
       <p role="alert" className="font-medium text-danger not-empty:mt-3">

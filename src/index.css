@@ -13,9 +13,7 @@
   --color-on-accent: var(--on-accent);
   --color-on-accent-muted: var(--on-accent-muted);
   --color-danger: var(--danger);
-  --tracking-tighter: -0.04em;
-  --radius-card: 1.125rem;
-  --radius-panel: 1.75rem;
+  --radius-card: 1rem;
 }
 
 :root {
@@ -153,13 +151,17 @@
   }
 }
 
-/* Fills the width it is given, up to a cap. --ems is roughly how many ems wide the text is. */
-@utility poster {
-  font-size: min(6.25rem, 100cqi / var(--ems));
-  line-height: 0.9;
+/* As large as fits the width it is given, up to a cap. --ems is roughly how many ems wide the text is. */
+@utility fit-width {
+  font-size: max(16px, min(4.5rem, 100cqi / var(--ems)));
 }
 
-/* A new best: the block refills with yellow while the number rises into place. */
+/* Weight and reps share one size: the largest at which both fit their cells (3/5 and 2/5 of the card). */
+@utility entry-size {
+  font-size: max(16px, min(4.5rem, (60cqi - 2rem) / var(--weight-ems), (40cqi - 2rem) / var(--reps-ems)));
+}
+
+/* A new best: yellow fills the exercise row from the left, and stays until the next lift is typed. */
 @utility record-fill {
   animation: record-fill 620ms var(--settle);
   @media (prefers-reduced-motion: reduce) {
@@ -167,23 +169,9 @@
   }
 }
 
-@utility record-rise {
-  animation: record-rise 620ms var(--settle);
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
 @keyframes record-fill {
   from {
-    clip-path: inset(100% 0 0 0);
-  }
-}
-
-@keyframes record-rise {
-  from {
-    transform: translateY(45%);
-    filter: blur(6px);
+    clip-path: inset(0 100% 0 0);
   }
 }
 

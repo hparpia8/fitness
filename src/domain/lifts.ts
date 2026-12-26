@@ -65,7 +65,7 @@ export const emptyDraft: Draft = { weight: '', reps: '', date: null }
 export function parseDraft(draft: Draft, today = localDay()): ParsedDraft {
   // Some iOS regions put a comma on the decimal keypad.
   const weightText = draft.weight.trim().replace(',', '.')
-  if (weightText === '') return { ok: false, field: 'weight', message: 'Enter the weight. Use 0 for bodyweight.' }
+  if (weightText === '') return { ok: false, field: 'weight', message: 'Enter the weight. For bodyweight, type 0.' }
   if (!/^(\d{1,5}(\.\d{0,2})?|\.\d{1,2})$/.test(weightText))
     return { ok: false, field: 'weight', message: 'Weight needs to be a number, like 135 or 72.5.' }
 

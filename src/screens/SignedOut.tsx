@@ -255,7 +255,7 @@ function AuthForm({ title, intro, action, children, onSubmit, links }: AuthFormP
         void run(() => onSubmit(form))
       }}
     >
-      <h3 ref={heading} tabIndex={-1} className="text-3xl font-extrabold tracking-tight">
+      <h3 ref={heading} tabIndex={-1} className="text-2xl font-bold tracking-tight">
         {title}
       </h3>
       <p className="mt-0.5 mb-4 wrap-break-word text-muted">{intro}</p>

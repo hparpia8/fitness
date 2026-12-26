@@ -20,8 +20,8 @@ function useSyncStatus() {
 
 export function Header({ title, onOpenBackup }: { title: string; onOpenBackup: () => void }) {
   return (
-    <header className="flex min-h-14 items-center justify-between gap-2 py-1.5">
-      <h1 tabIndex={-1} className="text-4xl font-extrabold tracking-tighter">
+    <header className="flex min-h-15 items-center justify-between gap-2 py-2">
+      <h1 tabIndex={-1} className="text-3xl font-bold tracking-tight">
         {title}
       </h1>
       <BackupButton onClick={onOpenBackup} />

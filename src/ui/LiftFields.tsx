@@ -1,4 +1,5 @@
-import { useId, type Ref } from 'react'
+import { useId, type ComponentProps, type CSSProperties, type ReactNode, type Ref } from 'react'
+import { digitsWide } from './LiftNumber'
 import { primaryButton } from './styles'
 import { formatDay, localDay, type Draft, type DraftField } from '../domain/lifts'
 
@@ -10,73 +11,60 @@ interface Props {
   repsRef: Ref<HTMLInputElement>
   /** What the submit button says. */
   action: string
+  /** The first row of the card. */
+  children?: ReactNode
 }
 
-const NUMBER_INPUT =
-  'w-full min-w-0 rounded-card border bg-surface py-3 text-center text-[3.5rem] leading-none font-extrabold tracking-tighter tabular-nums'
-
-/** The lift as it is spoken: weight × reps, then the day. Shared by Log and Edit. */
-export function LiftFields({ draft, onChange, problem, weightRef, repsRef, action }: Props) {
+/** One lift on one card: weight and reps, then the day, then the button. Shared by Log and Edit. */
+export function LiftFields({ draft, onChange, problem, weightRef, repsRef, action, children }: Props) {
   const id = useId()
-  const border = (field: DraftField) => (problem?.field === field ? 'border-danger' : 'border-field')
-  const described = (field: DraftField) => (problem?.field === field ? `${id}-problem` : undefined)
+  const check = (field: DraftField) => ({
+    'aria-invalid': problem?.field === field,
+    'aria-describedby': problem?.field === field ? `${id}-problem` : undefined,
+  })
+
+  // A little over the digits' own width, so the caret fits too.
+  const size = {
+    '--weight-ems': digitsWide(draft.weight || '0') + 0.1,
+    '--reps-ems': digitsWide(draft.reps || '0') + 0.1,
+  } as CSSProperties
 
   return (
     <div>
-      <div className="grid grid-cols-[minmax(0,3fr)_auto_minmax(0,2fr)] items-end gap-x-2">
-        <label htmlFor={`${id}-weight`} className="mb-1 text-sm font-medium text-muted">
-          Weight (lb)
-        </label>
-        <span aria-hidden="true" />
-        <label htmlFor={`${id}-reps`} className="mb-1 text-sm font-medium text-muted">
-          Reps
-        </label>
-        <input
-          ref={weightRef}
-          id={`${id}-weight`}
-          name="weight"
-          type="text"
-          inputMode="decimal"
-          autoComplete="off"
-          enterKeyHint="next"
-          maxLength={8}
-          value={draft.weight}
-          onChange={(event) => onChange({ ...draft, weight: event.target.value })}
-          aria-invalid={problem?.field === 'weight'}
-          aria-describedby={described('weight')}
-          className={`${NUMBER_INPUT} ${border('weight')}`}
-        />
-        <span className="self-center text-2xl text-muted" aria-hidden="true">
-          ×
-        </span>
-        <input
-          ref={repsRef}
-          id={`${id}-reps`}
-          name="reps"
-          type="text"
-          inputMode="numeric"
-          autoComplete="off"
-          enterKeyHint="done"
-          maxLength={4}
-          value={draft.reps}
-          onChange={(event) => onChange({ ...draft, reps: event.target.value })}
-          aria-invalid={problem?.field === 'reps'}
-          aria-describedby={described('reps')}
-          className={`${NUMBER_INPUT} ${border('reps')}`}
-        />
-      </div>
-
-      <p id={`${id}-problem`} role="alert" className="text-sm font-medium text-danger not-empty:mt-2">
-        {problem?.message}
-      </p>
-
-      <div className="mt-3 flex gap-3">
-        {/* The native picker sits invisibly over the button, so the button can say "Today". */}
-        <div className="press relative flex min-h-14 min-w-24 flex-col justify-center rounded-card bg-surface px-4 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink">
-          <label htmlFor={`${id}-date`} className="text-sm leading-tight text-muted">
-            Date
-          </label>
-          <span className="leading-tight font-semibold whitespace-nowrap" aria-hidden="true">
+      <div className="divide-y divide-line overflow-hidden rounded-card bg-surface">
+        {children}
+        <div className="@container">
+          <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] divide-x divide-line" style={size}>
+            <NumberCell
+              label="Weight (lb)"
+              id={`${id}-weight`}
+              ref={weightRef}
+              name="weight"
+              inputMode="decimal"
+              enterKeyHint="next"
+              maxLength={8}
+              value={draft.weight}
+              onChange={(event) => onChange({ ...draft, weight: event.target.value })}
+              {...check('weight')}
+            />
+            <NumberCell
+              label="Reps"
+              id={`${id}-reps`}
+              ref={repsRef}
+              name="reps"
+              inputMode="numeric"
+              enterKeyHint="done"
+              maxLength={4}
+              value={draft.reps}
+              onChange={(event) => onChange({ ...draft, reps: event.target.value })}
+              {...check('reps')}
+            />
+          </div>
+        </div>
+        {/* The native picker sits invisibly over the row, so the row can say "Today". */}
+        <div className="relative flex min-h-13 items-center justify-between gap-3 pr-3 pl-4 -outline-offset-3 outline-ink focus-within:outline-3 active:bg-pressed">
+          <label htmlFor={`${id}-date`}>Date</label>
+          <span className="rounded-lg bg-pressed px-3 py-1.5 font-medium whitespace-nowrap" aria-hidden="true">
             {formatDay(draft.date ?? localDay())}
           </span>
           <input
@@ -96,10 +84,35 @@ export function LiftFields({ draft, onChange, problem, weightRef, repsRef, actio
             className="absolute inset-0 size-full cursor-pointer opacity-0"
           />
         </div>
-        <button type="submit" className={`${primaryButton} min-w-0 flex-1`}>
-          {action}
-        </button>
       </div>
+
+      <p id={`${id}-problem`} role="alert" className="px-4 font-medium text-danger not-empty:mt-2">
+        {problem?.message}
+      </p>
+
+      <button type="submit" className={`mt-4 w-full ${primaryButton}`}>
+        {action}
+      </button>
+    </div>
+  )
+}
+
+/** The input fills its cell, so a tap anywhere in it starts typing. */
+function NumberCell({ label, id, ...input }: { label: string } & ComponentProps<'input'>) {
+  const invalid = input['aria-invalid'] === true
+  return (
+    <div className="relative h-36">
+      <label htmlFor={id} className={`absolute top-3 left-4 text-sm font-medium ${invalid ? 'text-danger' : 'text-muted'}`}>
+        {label}
+      </label>
+      <input
+        {...input}
+        id={id}
+        type="text"
+        autoComplete="off"
+        placeholder="0"
+        className={`entry-size absolute inset-0 size-full rounded-card bg-transparent px-4 pt-7 font-bold tracking-tight tabular-nums -outline-offset-6 placeholder:font-semibold placeholder:text-field ${invalid ? 'outline-3 outline-danger' : ''}`}
+      />
     </div>
   )
 }
